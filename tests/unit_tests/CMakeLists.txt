@@ -8,6 +8,7 @@ add_executable(fdk-aac_unit_tests
   test_aacdec_hcr_bit.cpp
   test_abs.cpp
   test_autocorr2nd.cpp
+  test_block.cpp
   test_channelinfo.cpp
   test_chaosmeasure.cpp
   test_fixminmax.cpp
