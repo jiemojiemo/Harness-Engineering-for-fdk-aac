@@ -5,6 +5,7 @@ add_executable(fdk-aac_unit_tests
   test_huff_dec.cpp
   test_interface.cpp
   test_rvlcbit.cpp
+  test_sacenc_vectorfunctions.cpp
   test_scale_arm.cpp
   test_scramble.cpp
   test_spreading.cpp
@@ -23,6 +24,7 @@ target_include_directories(fdk-aac_unit_tests
     ${CMAKE_SOURCE_DIR}/libDRCdec/include
     ${CMAKE_SOURCE_DIR}/libSACdec/include
     ${CMAKE_SOURCE_DIR}/libSACenc/include
+    ${CMAKE_SOURCE_DIR}/libSACenc/src
     ${CMAKE_SOURCE_DIR}/libSBRdec/include
     ${CMAKE_SOURCE_DIR}/libSBRdec/src
     ${CMAKE_SOURCE_DIR}/libSBRenc/include
