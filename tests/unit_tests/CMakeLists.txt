@@ -4,6 +4,7 @@ add_executable(fdk-aac_unit_tests
   fake_smoke_test.cpp
   test_FDK_audio.cpp
   test_FDK_core.cpp
+  test_FDK_delay.cpp
   test_aacdec_hcr_bit.cpp
   test_abs.cpp
   test_autocorr2nd.cpp
