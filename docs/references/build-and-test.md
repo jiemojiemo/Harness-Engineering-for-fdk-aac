@@ -23,6 +23,19 @@ cmake --build build -j
 ## 测试形态
 
 - `test/run-test.sh`: 当前主机侧回归脚本。
-- `tests/`: Android benchmark，不是常规单元测试。
+- `tests/unit_tests/`: 主机侧 GoogleTest 单测入口。
+- `tests/Aac*Benchmark/`: Android benchmark。
 - `fuzzer/`: Android fuzz 入口。
 - `.github/workflows/ci.yml`: CI 构建与回归执行入口。
+
+## 单测
+
+```bash
+./script/run-unit-tests.sh
+```
+
+如需自定义构建目录：
+
+```bash
+BUILD_DIR=build/unit-tests ./script/run-unit-tests.sh
+```

@@ -10,6 +10,7 @@ PROFDATA_FILE="${PROFDATA_FILE:-$BUILD_DIR/coverage.profdata}"
 REPORT_FILE="${REPORT_FILE:-$BUILD_DIR/coverage-report.txt}"
 SHOW_FILE="${SHOW_FILE:-$BUILD_DIR/coverage-show.txt}"
 TEST_BINARY="$BUILD_DIR/tests/unit_tests/fdk-aac_unit_tests"
+RUN_UNIT_TESTS_SCRIPT="$ROOT_DIR/script/run-unit-tests.sh"
 IGNORE_REGEX='(3rdparty|tests/unit_tests|/Applications/Xcode|/Library/Developer/CommandLineTools|/usr/include|googletest)'
 TMP_PROFDATA_FILE="$(mktemp /tmp/fdk-aac-coverage.XXXXXX.profdata)"
 
@@ -19,17 +20,14 @@ trap 'rm -f "$TMP_PROFDATA_FILE"' EXIT
 LLVM_COV_BIN="${LLVM_COV_BIN:-$(xcrun --find llvm-cov)}"
 LLVM_PROFDATA_BIN="${LLVM_PROFDATA_BIN:-$(xcrun --find llvm-profdata)}"
 
-cmake -S "$ROOT_DIR" -B "$BUILD_DIR" \
-  -DCMAKE_BUILD_TYPE=Debug \
-  -DBUILD_SHARED_LIBS=OFF \
-  -DBUILD_UNIT_TESTS=ON \
-  -DENABLE_CODE_COVERAGE=ON
-
-cmake --build "$BUILD_DIR" -j
-
 rm -f "$PROFILE_DIR"/*.profraw "$PROFDATA_FILE" "$REPORT_FILE" "$SHOW_FILE"
 
-LLVM_PROFILE_FILE="$RAW_PROFILE_PATTERN" ctest --test-dir "$BUILD_DIR" --output-on-failure
+BUILD_DIR="$BUILD_DIR" \
+  CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE:-Debug}" \
+  BUILD_SHARED_LIBS="${BUILD_SHARED_LIBS:-OFF}" \
+  ENABLE_CODE_COVERAGE=ON \
+  LLVM_PROFILE_FILE="$RAW_PROFILE_PATTERN" \
+  "$RUN_UNIT_TESTS_SCRIPT"
 
 "$LLVM_PROFDATA_BIN" merge -sparse "$PROFILE_DIR"/*.profraw -o "$TMP_PROFDATA_FILE"
 mv "$TMP_PROFDATA_FILE" "$PROFDATA_FILE"

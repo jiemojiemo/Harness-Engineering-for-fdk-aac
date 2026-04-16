@@ -10,6 +10,7 @@
 - 第三方位置：`3rdparty/googletest/`。
 - 测试目录：`tests/unit_tests/`。
 - CMake 开关：`BUILD_UNIT_TESTS`，默认关闭。
+- 执行脚本：`script/run-unit-tests.sh`。
 
 ## Design Choices
 
@@ -17,6 +18,7 @@
 - GoogleTest 作为 vendored dependency，减少本地环境差异。
 - 单测默认不参与普通构建，避免影响库消费者的默认构建路径。
 - 测试目标链接 `fdk-aac`，优先测试公开 API 和稳定边界。
+- 脚本统一封装 CMake configure/build 和 `ctest`，避免覆盖率脚本重复维护同一段流程。
 
 ## Boundaries
 

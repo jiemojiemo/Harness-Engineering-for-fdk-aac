@@ -12,7 +12,7 @@
 - `libMpegTPDec/`, `libMpegTPEnc/`: 传输层解析和封装。
 - `tests/unit_tests/`: GoogleTest 单元测试入口。
 - `test/`: 现有主机回归脚本。
-- `script/`: 本地工程辅助脚本，包括覆盖率脚本。
+- `script/`: 本地工程辅助脚本，包括单测和覆盖率脚本。
 - `3rdparty/googletest/`: vendored GoogleTest。
 
 ## Main Workflows
@@ -25,9 +25,7 @@ cmake --build build -j
 
 - 单测：
 ```bash
-cmake -S . -B build/unit-tests -DBUILD_UNIT_TESTS=ON
-cmake --build build/unit-tests -j
-ctest --test-dir build/unit-tests --output-on-failure
+./script/run-unit-tests.sh
 ```
 
 - 覆盖率：

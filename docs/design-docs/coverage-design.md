@@ -10,6 +10,7 @@
 - CMake 开关：`ENABLE_CODE_COVERAGE`，默认关闭。
 - 全量单测覆盖率脚本：`script/llvm-cov-unit-tests.sh`。
 - 单文件覆盖率脚本：`script/llvm-cov-file.sh`。
+- 单测执行复用：`script/run-unit-tests.sh`。
 - 默认产物目录：`build/coverage/`。
 
 ## Design Choices
