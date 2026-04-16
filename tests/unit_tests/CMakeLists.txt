@@ -21,6 +21,7 @@ add_executable(fdk-aac_unit_tests
   test_rvlcbit.cpp
   test_sacenc_vectorfunctions.cpp
   test_sacenc_paramextract.cpp
+  test_scale.cpp
   test_scale_arm.cpp
   test_scramble.cpp
   test_spreading.cpp
