@@ -2,9 +2,6 @@
 
 #include "FDK_trigFcts.h"
 
-extern void fixp_cos_sin(FIXP_DBL x, int scale, FIXP_DBL *cos,
-                         FIXP_DBL *sin);
-
 namespace {
 
 struct SinCosPair {
@@ -102,12 +99,7 @@ TEST(FixpSinCosTest, ReturnsExpectedSignsForPublicWrappers) {
   EXPECT_LT(fixp_cos(FL2FXCONST_DBL(0.5), 2), 0);
 }
 
-TEST(FixpCosSinTest, WritesCosineAndSineForSingleAngle) {
-  FIXP_DBL cosine = 0;
-  FIXP_DBL sine = 0;
-
-  fixp_cos_sin(FL2FXCONST_DBL(0.9), 2, &cosine, &sine);
-
-  EXPECT_LT(cosine, 0);
-  EXPECT_LT(sine, 0);
+TEST(FixpSinCosTest, ReturnsNegativeSineAndCosineInThirdQuadrant) {
+  EXPECT_LT(fixp_cos(FL2FXCONST_DBL(0.9), 2), 0);
+  EXPECT_LT(fixp_sin(FL2FXCONST_DBL(0.9), 2), 0);
 }
