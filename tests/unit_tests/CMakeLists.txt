@@ -15,6 +15,7 @@ add_executable(fdk-aac_unit_tests
   test_interface.cpp
   test_pre_echo_control.cpp
   test_pulsedata.cpp
+  test_resampler.cpp
   test_rvlcbit.cpp
   test_sacenc_vectorfunctions.cpp
   test_sacenc_paramextract.cpp
@@ -42,6 +43,7 @@ target_include_directories(fdk-aac_unit_tests
     ${CMAKE_SOURCE_DIR}/libSBRdec/include
     ${CMAKE_SOURCE_DIR}/libSBRdec/src
     ${CMAKE_SOURCE_DIR}/libSBRenc/include
+    ${CMAKE_SOURCE_DIR}/libSBRenc/src
     ${CMAKE_SOURCE_DIR}/libMpegTPDec/include
     ${CMAKE_SOURCE_DIR}/libMpegTPDec/src
     ${CMAKE_SOURCE_DIR}/libMpegTPEnc/include
