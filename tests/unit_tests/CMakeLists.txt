@@ -12,6 +12,7 @@ add_executable(fdk-aac_unit_tests
   test_block.cpp
   test_channelinfo.cpp
   test_chaosmeasure.cpp
+  test_env_bit.cpp
   test_fixminmax.cpp
   test_huff_dec.cpp
   test_interface.cpp
