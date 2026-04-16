@@ -23,6 +23,7 @@ add_executable(fdk-aac_unit_tests
   test_scale_arm.cpp
   test_scramble.cpp
   test_spreading.cpp
+  test_tpdec_adif.cpp
   test_tpdec_drm.cpp
   test_usacdec_ace_ltp.cpp
   test_usacdec_lpd.cpp)
