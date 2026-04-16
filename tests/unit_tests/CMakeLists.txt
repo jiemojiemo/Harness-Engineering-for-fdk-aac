@@ -3,6 +3,7 @@ include(GoogleTest)
 add_executable(fdk-aac_unit_tests
   fake_smoke_test.cpp
   test_scale_arm.cpp
+  test_spreading.cpp
   test_usacdec_lpd.cpp)
 
 target_link_libraries(fdk-aac_unit_tests
@@ -13,6 +14,7 @@ target_link_libraries(fdk-aac_unit_tests
 target_include_directories(fdk-aac_unit_tests
   PRIVATE
     ${CMAKE_SOURCE_DIR}/libAACdec/src
+    ${CMAKE_SOURCE_DIR}/libAACenc/src
     ${CMAKE_SOURCE_DIR}/libArithCoding/include
     ${CMAKE_SOURCE_DIR}/libDRCdec/include
     ${CMAKE_SOURCE_DIR}/libSACdec/include
