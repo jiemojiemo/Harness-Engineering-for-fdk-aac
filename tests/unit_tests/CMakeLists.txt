@@ -12,6 +12,7 @@ add_executable(fdk-aac_unit_tests
   test_fixminmax.cpp
   test_huff_dec.cpp
   test_interface.cpp
+  test_pre_echo_control.cpp
   test_rvlcbit.cpp
   test_sacenc_vectorfunctions.cpp
   test_sacenc_paramextract.cpp
