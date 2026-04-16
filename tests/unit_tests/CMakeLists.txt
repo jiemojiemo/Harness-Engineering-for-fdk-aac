@@ -20,6 +20,7 @@ add_executable(fdk-aac_unit_tests
   test_noisedet.cpp
   test_pre_echo_control.cpp
   test_pulsedata.cpp
+  test_pcm_utils.cpp
   test_resampler.cpp
   test_rvlcbit.cpp
   test_sac_qmf.cpp
