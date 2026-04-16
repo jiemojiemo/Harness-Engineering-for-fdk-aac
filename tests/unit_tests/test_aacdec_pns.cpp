@@ -163,12 +163,10 @@ TEST(CPnsApplyTest, GeneratesNoiseFromCurrentSeedForUncorrelatedBand) {
   CPns_Apply(&pnsData, &icsInfo, spectrum.data(), specScale.data(),
              scaleFactor.data(), &samplingRateInfo, spectrum.size(), 0);
 
-  EXPECT_NE(spectrum[0], (FIXP_DBL)0);
-  EXPECT_NE(spectrum[1], (FIXP_DBL)0);
-  EXPECT_EQ(spectrum[2], (FIXP_DBL)0);
-  EXPECT_EQ(spectrum[3], (FIXP_DBL)0);
+  EXPECT_EQ(spectrum,
+            (std::array<FIXP_DBL, 4>{1726603208, -1276998848, 0, 0}));
   EXPECT_EQ(randomSeed[0], 17);
-  EXPECT_NE(currentSeed, 17);
+  EXPECT_EQ(currentSeed, -770813845);
 }
 
 TEST(CPnsApplyTest, UsesStoredRandomSeedForCorrelatedBand) {
@@ -194,9 +192,8 @@ TEST(CPnsApplyTest, UsesStoredRandomSeedForCorrelatedBand) {
   CPns_Apply(&pnsData, &icsInfo, spectrum.data(), specScale.data(),
              scaleFactor.data(), &samplingRateInfo, spectrum.size(), 1);
 
-  EXPECT_NE(spectrum[0], (FIXP_DBL)0);
-  EXPECT_NE(spectrum[1], (FIXP_DBL)0);
-  EXPECT_NE(randomSeed[0], 31);
+  EXPECT_EQ(spectrum, (std::array<FIXP_DBL, 4>{-1, -1, 0, 0}));
+  EXPECT_EQ(randomSeed[0], 388194729);
   EXPECT_EQ(randomSeed[1], 23);
-  EXPECT_NE(currentSeed, 23);
+  EXPECT_EQ(currentSeed, 1566604385);
 }
