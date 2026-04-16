@@ -10,6 +10,7 @@ add_executable(fdk-aac_unit_tests
   test_aacdec_pns.cpp
   test_abs.cpp
   test_autocorr2nd.cpp
+  test_band_nrg.cpp
   test_block.cpp
   test_channelinfo.cpp
   test_chaosmeasure.cpp
