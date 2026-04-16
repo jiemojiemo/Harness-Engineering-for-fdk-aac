@@ -6,6 +6,7 @@ add_executable(fdk-aac_unit_tests
   test_abs.cpp
   test_autocorr2nd.cpp
   test_channelinfo.cpp
+  test_fixminmax.cpp
   test_huff_dec.cpp
   test_interface.cpp
   test_rvlcbit.cpp
