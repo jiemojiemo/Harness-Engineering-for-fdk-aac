@@ -63,6 +63,7 @@ include(CPack)
 
 option(BUILD_SHARED_LIBS "Build shared library" ON)
 option(BUILD_PROGRAMS "Build extra utilities" OFF)
+option(BUILD_UNIT_TESTS "Build unit tests" OFF)
 option(FDK_AAC_INSTALL_CMAKE_CONFIG_MODULE "Install CMake package configuration file" ON)
 option(FDK_AAC_INSTALL_PKGCONFIG_MODULE "Install pkg-config .pc file" ON)
 
@@ -597,4 +598,17 @@ if(BUILD_PROGRAMS)
 
   add_executable(test-encode-decode ${test_encode_decode_SOURCES})
   target_link_libraries(test-encode-decode PRIVATE fdk-aac)
+endif()
+
+if(BUILD_UNIT_TESTS)
+  enable_testing()
+
+  if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/googletest/CMakeLists.txt")
+    message(FATAL_ERROR "BUILD_UNIT_TESTS=ON requires 3rdparty/googletest. Please populate the third-party dependency first.")
+  endif()
+
+  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+  set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+  add_subdirectory(3rdparty/googletest)
+  add_subdirectory(tests/unit_tests)
 endif()
