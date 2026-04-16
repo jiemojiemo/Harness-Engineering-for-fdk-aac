@@ -27,6 +27,7 @@ add_executable(fdk-aac_unit_tests
   test_scale_arm.cpp
   test_scramble.cpp
   test_spreading.cpp
+  test_tonality.cpp
   test_tpdec_adif.cpp
   test_tpdec_drm.cpp
   test_tpenc_adif.cpp
