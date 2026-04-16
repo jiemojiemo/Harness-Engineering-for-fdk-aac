@@ -1,0 +1,162 @@
+commit 5922ef5682a1520a6fd8b1a9ee149b844a2c763e
+Author: jiemo <460706836@qq.com>
+Date:   Thu Apr 16 21:58:03 2026 +0800
+
+    Add periodic Codex review hook
+
+diff --git a/.githooks/post-commit b/.githooks/post-commit
+new file mode 100755
+index 0000000..efe7fe5
+--- /dev/null
++++ b/.githooks/post-commit
+@@ -0,0 +1,6 @@
++#!/usr/bin/env bash
++
++set -euo pipefail
++
++ROOT_DIR="$(git rev-parse --show-toplevel)"
++exec "$ROOT_DIR/script/codex-review-post-commit.sh"
+diff --git a/script/codex-review-post-commit.sh b/script/codex-review-post-commit.sh
+new file mode 100755
+index 0000000..11503b6
+--- /dev/null
++++ b/script/codex-review-post-commit.sh
+@@ -0,0 +1,47 @@
++#!/usr/bin/env bash
++
++set -euo pipefail
++
++ROOT_DIR="$(git rev-parse --show-toplevel)"
++GIT_COMMON_DIR="$(git rev-parse --git-common-dir)"
++if [[ "$GIT_COMMON_DIR" != /* ]]; then
++  GIT_COMMON_DIR="$ROOT_DIR/$GIT_COMMON_DIR"
++fi
++
++interval="${CODEX_REVIEW_COMMIT_INTERVAL:-}"
++if [[ -z "$interval" ]]; then
++  interval="$(git config --get codex.reviewInterval || true)"
++fi
++interval="${interval:-5}"
++
++if ! [[ "$interval" =~ ^[1-9][0-9]*$ ]]; then
++  printf 'codex review hook: invalid interval "%s"; expected a positive integer\n' "$interval" >&2
++  exit 0
++fi
++
++STATE_FILE="${CODEX_REVIEW_STATE_FILE:-$GIT_COMMON_DIR/codex-review-post-commit-count}"
++count=0
++if [[ -r "$STATE_FILE" ]]; then
++  read -r count < "$STATE_FILE" || count=0
++fi
++if ! [[ "$count" =~ ^[0-9]+$ ]]; then
++  count=0
++fi
++
++count=$((count + 1))
++mkdir -p "$(dirname "$STATE_FILE")"
++
++if (( count < interval )); then
++  printf '%s\n' "$count" > "$STATE_FILE"
++  exit 0
++fi
++
++printf '0\n' > "$STATE_FILE"
++
++cd "$ROOT_DIR"
++
++model="${CODEX_REVIEW_MODEL:-gpt-5.2}"
++prompt="${CODEX_REVIEW_PROMPT:-按照docs/exec-plans/active/review_promt.md 要求进行 review}"
++
++printf 'codex review hook: triggering review after %s commits\n' "$interval" >&2
++exec codex exec -c model="$model" "$prompt"
+diff --git a/test/codex-review-hook-test.sh b/test/codex-review-hook-test.sh
+new file mode 100755
+index 0000000..595e59a
+--- /dev/null
++++ b/test/codex-review-hook-test.sh
+@@ -0,0 +1,85 @@
++#!/usr/bin/env bash
++
++set -euo pipefail
++
++ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++SCRIPT_PATH="$ROOT_DIR/script/codex-review-post-commit.sh"
++TMP_DIR="$(mktemp -d /tmp/fdk-aac-codex-review-hook-test.XXXXXX)"
++REPO_DIR="$TMP_DIR/repo"
++TOOLS_DIR="$TMP_DIR/tools"
++REVIEW_LOG="$TMP_DIR/codex-review.log"
++
++cleanup() {
++  rm -rf "$TMP_DIR"
++}
++
++trap cleanup EXIT
++
++mkdir -p "$REPO_DIR" "$TOOLS_DIR"
++
++cat > "$TOOLS_DIR/codex" <<'EOF'
++#!/usr/bin/env bash
++set -euo pipefail
++printf '%s\n' "$*" | tr ' ' '|' >> "$CODEX_REVIEW_LOG"
++EOF
++chmod +x "$TOOLS_DIR/codex"
++
++make_commit() {
++  local index="$1"
++
++  printf 'commit %s\n' "$index" > "$REPO_DIR/file.txt"
++  git -C "$REPO_DIR" add file.txt
++  git -C "$REPO_DIR" commit -m "commit $index" >/dev/null
++}
++
++run_hook() {
++  PATH="$TOOLS_DIR:$PATH" \
++    CODEX_REVIEW_LOG="$REVIEW_LOG" \
++    "$SCRIPT_PATH"
++}
++
++git -C "$REPO_DIR" init -q
++git -C "$REPO_DIR" config user.name "Hook Test"
++git -C "$REPO_DIR" config user.email "hook-test@example.com"
++
++for index in 1 2 3 4; do
++  make_commit "$index"
++  (cd "$REPO_DIR" && CODEX_REVIEW_COMMIT_INTERVAL=5 run_hook)
++done
++
++if [[ -e "$REVIEW_LOG" ]]; then
++  echo "codex review ran before the fifth commit"
++  exit 1
++fi
++
++make_commit 5
++(cd "$REPO_DIR" && CODEX_REVIEW_COMMIT_INTERVAL=5 run_hook)
++
++expected='exec|-c|model=gpt-5.2|按照docs/exec-plans/active/review_promt.md|要求进行|review'
++actual="$(cat "$REVIEW_LOG")"
++if [[ "$actual" != "$expected" ]]; then
++  printf 'unexpected codex command:\n%s\n' "$actual"
++  exit 1
++fi
++
++git -C "$REPO_DIR" config codex.reviewInterval 2
++
++make_commit 6
++(cd "$REPO_DIR" && run_hook)
++
++line_count="$(wc -l < "$REVIEW_LOG" | tr -d ' ')"
++if [[ "$line_count" != "1" ]]; then
++  echo "codex review ignored the configured interval"
++  exit 1
++fi
++
++make_commit 7
++(cd "$REPO_DIR" && run_hook)
++
++line_count="$(wc -l < "$REVIEW_LOG" | tr -d ' ')"
++if [[ "$line_count" != "2" ]]; then
++  echo "codex review did not run after the configured interval"
++  exit 1
++fi
++
++printf 'ok\n'
