@@ -109,12 +109,7 @@ int adifWrite_EncodeHeader(ADIF_INFO *adif, HANDLE_FDK_BITSTREAM hBs,
                            INT adif_buffer_fullness) {
   /* ADIF/PCE/ADTS definitions */
   const char adifId[5] = "ADIF";
-  const int copyRightIdPresent = 0;
-  const int originalCopy = 0;
-  const int home = 0;
   int err = 0;
-
-  int i;
 
   INT totalBitRate = adif->bitRate;
 
@@ -131,15 +126,9 @@ int adifWrite_EncodeHeader(ADIF_INFO *adif, HANDLE_FDK_BITSTREAM hBs,
   FDKwriteBits(hBs, adifId[2], 8);
   FDKwriteBits(hBs, adifId[3], 8);
 
-  FDKwriteBits(hBs, copyRightIdPresent ? 1 : 0, 1);
-
-  if (copyRightIdPresent) {
-    for (i = 0; i < 72; i++) {
-      FDKwriteBits(hBs, 0, 1);
-    }
-  }
-  FDKwriteBits(hBs, originalCopy ? 1 : 0, 1);
-  FDKwriteBits(hBs, home ? 1 : 0, 1);
+  FDKwriteBits(hBs, 0, 1); /* Copyright ID not present */
+  FDKwriteBits(hBs, 0, 1); /* Original copy */
+  FDKwriteBits(hBs, 0, 1); /* Home */
   FDKwriteBits(hBs, adif->bVariableRate ? 1 : 0, 1);
   FDKwriteBits(hBs, totalBitRate, 23);
 
@@ -158,9 +147,6 @@ int adifWrite_EncodeHeader(ADIF_INFO *adif, HANDLE_FDK_BITSTREAM hBs,
 }
 
 int adifWrite_GetHeaderBits(ADIF_INFO *adif) {
-  /* ADIF definitions */
-  const int copyRightIdPresent = 0;
-
   if (adif->headerWritten) return 0;
 
   int bits = 0;
@@ -168,8 +154,6 @@ int adifWrite_GetHeaderBits(ADIF_INFO *adif) {
   bits += 8 * 4; /* ADIF ID */
 
   bits += 1; /* Copyright present */
-
-  if (copyRightIdPresent) bits += 72; /* Copyright ID */
 
   bits += 26;
 
