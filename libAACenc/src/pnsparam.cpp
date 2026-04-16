@@ -447,14 +447,16 @@ int FDKaacEnc_lookUpPnsUse(int bitRate, int sampleRate, int numChan,
     size = (numChan > 1) ? sizeof(levelTable_stereo) : sizeof(levelTable_mono);
   }
 
-  for (i = 0; i < (int)(size / sizeof(AUTO_PNS_TAB)); i++) {
+  const int levelTableEntries = (int)(size / sizeof(AUTO_PNS_TAB));
+
+  for (i = 0; i < levelTableEntries; i++) {
     if (((ULONG)bitRate >= levelTable[i].brFrom) &&
         ((ULONG)bitRate <= levelTable[i].brTo))
       break;
   }
 
   /* sanity check */
-  if ((int)(sizeof(pnsInfoTab) / sizeof(PNS_INFO_TAB)) < i) {
+  if (i >= levelTableEntries) {
     return (PNS_TABLE_ERROR);
   }
 
