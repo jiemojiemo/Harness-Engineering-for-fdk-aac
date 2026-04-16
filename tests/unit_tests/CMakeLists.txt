@@ -19,6 +19,7 @@ add_executable(fdk-aac_unit_tests
   test_pulsedata.cpp
   test_resampler.cpp
   test_rvlcbit.cpp
+  test_sac_qmf.cpp
   test_sacenc_vectorfunctions.cpp
   test_sacenc_paramextract.cpp
   test_scale.cpp
@@ -43,6 +44,7 @@ target_include_directories(fdk-aac_unit_tests
     ${CMAKE_SOURCE_DIR}/libArithCoding/include
     ${CMAKE_SOURCE_DIR}/libDRCdec/include
     ${CMAKE_SOURCE_DIR}/libSACdec/include
+    ${CMAKE_SOURCE_DIR}/libSACdec/src
     ${CMAKE_SOURCE_DIR}/libSACenc/include
     ${CMAKE_SOURCE_DIR}/libSACenc/src
     ${CMAKE_SOURCE_DIR}/libSBRdec/include
