@@ -63,7 +63,7 @@ TEST(FDKsbrEncInitSbrBitstreamTest, StartsDrmCrcRegion) {
 }
 
 TEST(FDKsbrEncAssembleSbrBitstreamTest, AcceptsNullCommonData) {
-  FDKsbrEnc_AssembleSbrBitstream(nullptr, nullptr, 0, 0);
+  EXPECT_NO_FATAL_FAILURE(FDKsbrEnc_AssembleSbrBitstream(nullptr, nullptr, 0, 0));
 }
 
 TEST(FDKsbrEncAssembleSbrBitstreamTest, AddsFillBitsForNonLowDelayPayload) {
