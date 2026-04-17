@@ -2,6 +2,7 @@ include(GoogleTest)
 
 add_executable(fdk-aac_unit_tests
   fake_smoke_test.cpp
+  test_code_env.cpp
   test_bandwidth.cpp
   test_ac_arith_coder.cpp
   test_bitenc.cpp
