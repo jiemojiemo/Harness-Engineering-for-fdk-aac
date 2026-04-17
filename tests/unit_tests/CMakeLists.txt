@@ -61,6 +61,7 @@ add_executable(fdk-aac_unit_tests
   test_rvlcconceal.cpp
   test_rvlcbit.cpp
   test_sac_dec_conceal.cpp
+  test_sac_reshapeBBEnv.cpp
   test_sac_qmf.cpp
   test_sacenc_delay.cpp
   test_sacenc_filter.cpp
