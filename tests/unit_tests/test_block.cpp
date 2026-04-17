@@ -4,6 +4,24 @@
 
 namespace {
 
+struct BitStreamBuilder {
+  std::array<UCHAR, 32> buffer = {};
+  FDK_BITSTREAM writer = {};
+
+  BitStreamBuilder() {
+    FDKinitBitStream(&writer, buffer.data(), buffer.size(), 0, BS_WRITER);
+  }
+
+  void Write(UINT value, UINT bits) { FDKwriteBits(&writer, value, bits); }
+
+  FDK_BITSTREAM MakeReader() {
+    FDK_BITSTREAM reader;
+    FDKinitBitStream(&reader, buffer.data(), buffer.size(),
+                     FDKgetValidBits(&writer), BS_READER);
+    return reader;
+  }
+};
+
 FDK_BITSTREAM MakeBitstream(UCHAR *buffer, UINT validBits) {
   FDK_BITSTREAM bitstream;
   FDKinitBitStream(&bitstream, buffer, 1, validBits);
@@ -18,6 +36,27 @@ USHORT LeafWithPushback(UINT value) {
 
 USHORT NextIndex(UINT index) { return static_cast<USHORT>(index << 2); }
 
+CAacDecoderChannelInfo MakeLongBlockChannelInfo(CAacDecoderDynamicData *dynData,
+                                                FIXP_DBL *spectrum = nullptr) {
+  CAacDecoderChannelInfo channelInfo = {};
+  channelInfo.pDynData = dynData;
+  channelInfo.pSpectralCoefficient = spectrum;
+  channelInfo.granuleLength = 8;
+  channelInfo.icsInfo.WindowSequence = BLOCK_LONG;
+  channelInfo.icsInfo.WindowGroups = 1;
+  channelInfo.icsInfo.WindowGroupLength[0] = 1;
+  return channelInfo;
+}
+
+SamplingRateInfo MakeLongBlockSamplingRateInfo() {
+  static const SHORT bandOffsets[] = {0, 2, 4, 6, 8, 10, 12, 14, 16};
+
+  SamplingRateInfo info = {};
+  info.ScaleFactorBands_Long = bandOffsets;
+  info.NumberOfScaleFactorBands_Long = 8;
+  return info;
+}
+
 }  // namespace
 
 TEST(GetScaleFromValueTest, ReturnsZeroForZeroValue) {
@@ -28,6 +67,39 @@ TEST(GetScaleFromValueTest, ReturnsScaleForNonZeroValue) {
   const int scale = GetScaleFromValue(FL2FXCONST_DBL(0.5), 0);
 
   EXPECT_EQ(scale, -5);
+}
+
+TEST(CBlockGetEscapeTest, ReturnsInputUnchangedWhenMagnitudeIsNotEscapeValue) {
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  EXPECT_EQ(CBlock_GetEscape(&reader, 7), 7);
+  EXPECT_EQ(CBlock_GetEscape(&reader, -15), -15);
+}
+
+TEST(CBlockGetEscapeTest, DecodesPositiveAndNegativeEscapeSequences) {
+  BitStreamBuilder positiveBits;
+  positiveBits.Write(0, 1);
+  positiveBits.Write(3, 4);
+  FDK_BITSTREAM positiveReader = positiveBits.MakeReader();
+
+  BitStreamBuilder negativeBits;
+  negativeBits.Write(0, 1);
+  negativeBits.Write(2, 4);
+  FDK_BITSTREAM negativeReader = negativeBits.MakeReader();
+
+  EXPECT_EQ(CBlock_GetEscape(&positiveReader, 16), 19);
+  EXPECT_EQ(CBlock_GetEscape(&negativeReader, -16), -18);
+}
+
+TEST(CBlockGetEscapeTest, ClampsWhenEscapePrefixExceedsMaximumLength) {
+  BitStreamBuilder bits;
+  for (int i = 0; i < 9; ++i) {
+    bits.Write(1, 1);
+  }
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  EXPECT_EQ(CBlock_GetEscape(&reader, 16), MAX_QUANTIZED_VALUE + 1);
 }
 
 TEST(CBlockDecodeHuffmanWordTest, DecodesLeafFromRootTable) {
@@ -137,4 +209,94 @@ TEST(CBlockScaleSpectralDataTest, ScalesBandsUsingWindowMaximumAndBandOffsets) {
   EXPECT_EQ(spectrum[7], 1007);
   EXPECT_EQ(spectrum[8], 8000);
   EXPECT_EQ(spectrum[11], 8012);
+}
+
+TEST(CBlockReadScaleFactorDataTest,
+     SkipsUsacFirstBandDeltaAndAppliesZeroCodebookBands) {
+  CAacDecoderDynamicData dynData = {};
+  CAacDecoderChannelInfo channelInfo = MakeLongBlockChannelInfo(&dynData);
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  channelInfo.icsInfo.MaxSfBands = 2;
+  channelInfo.pDynData->RawDataInfo.GlobalGain = 110;
+  channelInfo.pDynData->aCodeBook[0] = ESCBOOK;
+  channelInfo.pDynData->aCodeBook[1] = ZERO_HCB;
+
+  ASSERT_EQ(CBlock_ReadScaleFactorData(&channelInfo, &reader, AC_USAC),
+            AAC_DEC_OK);
+  EXPECT_EQ(channelInfo.pDynData->aScaleFactor[0], 10);
+  EXPECT_EQ(channelInfo.pDynData->aScaleFactor[1], 0);
+}
+
+TEST(CBlockReadScaleFactorDataTest, RejectsNoiseHcbForUsacSyntax) {
+  CAacDecoderDynamicData dynData = {};
+  CAacDecoderChannelInfo channelInfo = MakeLongBlockChannelInfo(&dynData);
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  channelInfo.icsInfo.MaxSfBands = 1;
+  channelInfo.pDynData->aCodeBook[0] = NOISE_HCB;
+
+  EXPECT_EQ(CBlock_ReadScaleFactorData(&channelInfo, &reader, AC_USAC),
+            AAC_DEC_PARSE_ERROR);
+}
+
+TEST(CBlockReadSectionDataTest, StoresSingleLongSectionCodebook) {
+  CAacDecoderDynamicData dynData = {};
+  CAacDecoderChannelInfo channelInfo = MakeLongBlockChannelInfo(&dynData);
+  const SamplingRateInfo samplingRateInfo = MakeLongBlockSamplingRateInfo();
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  channelInfo.icsInfo.MaxSfBands = 4;
+  channelInfo.icsInfo.TotalSfBands = 4;
+
+  bits.Write(ZERO_HCB, 4);
+  bits.Write(4, 5);
+  reader = bits.MakeReader();
+
+  ASSERT_EQ(CBlock_ReadSectionData(&reader, &channelInfo, &samplingRateInfo, 0),
+            AAC_DEC_OK);
+  EXPECT_EQ(channelInfo.pDynData->aCodeBook[0], ZERO_HCB);
+  EXPECT_EQ(channelInfo.pDynData->aCodeBook[3], ZERO_HCB);
+}
+
+TEST(CBlockReadSectionDataTest, RejectsIntensityCodebookWithoutCommonWindow) {
+  CAacDecoderDynamicData dynData = {};
+  CAacDecoderChannelInfo channelInfo = MakeLongBlockChannelInfo(&dynData);
+  const SamplingRateInfo samplingRateInfo = MakeLongBlockSamplingRateInfo();
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  channelInfo.icsInfo.MaxSfBands = 1;
+  channelInfo.icsInfo.TotalSfBands = 1;
+  channelInfo.pDynData->RawDataInfo.CommonWindow = 0;
+
+  bits.Write(INTENSITY_HCB, 4);
+  bits.Write(1, 5);
+  reader = bits.MakeReader();
+
+  EXPECT_EQ(CBlock_ReadSectionData(&reader, &channelInfo, &samplingRateInfo, 0),
+            AAC_DEC_INVALID_CODE_BOOK);
+}
+
+TEST(CBlockReadSectionDataTest, RejectsScaleFactorCodebookForErHcr) {
+  CAacDecoderDynamicData dynData = {};
+  CAacDecoderChannelInfo channelInfo = MakeLongBlockChannelInfo(&dynData);
+  const SamplingRateInfo samplingRateInfo = MakeLongBlockSamplingRateInfo();
+  BitStreamBuilder bits;
+  FDK_BITSTREAM reader = bits.MakeReader();
+
+  channelInfo.icsInfo.MaxSfBands = 1;
+  channelInfo.icsInfo.TotalSfBands = 1;
+
+  bits.Write(BOOKSCL, 5);
+  bits.Write(1, 5);
+  reader = bits.MakeReader();
+
+  EXPECT_EQ(CBlock_ReadSectionData(&reader, &channelInfo, &samplingRateInfo,
+                                   AC_ER_VCB11 | AC_ER_HCR),
+            AAC_DEC_INVALID_CODE_BOOK);
+  EXPECT_EQ(channelInfo.pDynData->specificTo.aac.numberSection, 0);
 }
