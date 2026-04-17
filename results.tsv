@@ -146,3 +146,4 @@ $(git rev-parse --short HEAD)	libSBRdec/src/env_dec.cpp	skip	0.0%	12.46%	SBR env
 $(git rev-parse --short HEAD)	libAACenc/src/intensity.cpp	skip	0.0%	12.46%	encoder intensity stereo coding, requires full encoder context
 $(git rev-parse --short HEAD)	libDRCdec/src/drcGainDec_process.cpp	skip	0.0%	12.46%	DRC gain decoder processing, requires full DRC decoder context
 $(git rev-parse --short HEAD)	libSBRenc/src/ps_bitenc.cpp	skip	0.0%	12.46%	SBR PS bitstream encoder, requires full encoder context
+$(git rev-parse --short HEAD)	libSACdec/src/sac_calcM1andM2.cpp	skip	0.0%	12.46%	SAC decoder matrix calculation, requires full SAC decoder context
