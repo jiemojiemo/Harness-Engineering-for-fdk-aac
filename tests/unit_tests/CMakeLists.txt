@@ -66,6 +66,7 @@ add_executable(fdk-aac_unit_tests
   test_pre_echo_control.cpp
   test_pulsedata.cpp
   test_pnsparam.cpp
+  test_pcmdmx_lib.cpp
   test_pcm_utils.cpp
   test_psbitdec.cpp
   test_ps_encode.cpp

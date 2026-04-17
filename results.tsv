@@ -3,3 +3,5 @@ commit	file	status	file_cov	cov	description
 4e5e0a7468b34c4ba684066a69d74411950d69a2	libSACenc/src/sacenc_paramextract.cpp	continue	46.92%	22.21%	cover lifecycle, init validation, mapping, and apply guard branches
 694867f84684589d34bd38d10e83aed2ffbbb9b7	libAACenc/src/metadata_main.cpp	continue	2.36%	22.21%	baseline
 694867f84684589d34bd38d10e83aed2ffbbb9b7	libAACenc/src/metadata_main.cpp	continue	54.33%	22.62%	cover open close init validation processing and delay branches
+5da4ed14538b76d510e995bea4c535984d87b8c6	libPCMutils/src/pcmdmx_lib.cpp	continue	2.41%	22.62%	baseline
+5da4ed14538b76d510e995bea4c535984d87b8c6	libPCMutils/src/pcmdmx_lib.cpp	continue	41.20%	23.60%	cover public api params applyframe dual-mode upmix and ancillary metadata paths
