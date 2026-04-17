@@ -75,12 +75,12 @@ TEST(SpatialDecConcealmentInitTest, ResetsStateAndParametersSelectedByFlags) {
             MPEGS_CONCEAL_DEFAULT_NUM_RELEASE_FRAMES);
 }
 
-TEST(SpatialDecConcealmentApplyTest, HandlesInitOkKeepAndDefaultStates) {
+TEST(SpatialDecConcealmentApplyTest, InitStateSetsDefaultDataModeAndClearsDiffData) {
   SpatialConcealApplyBuffers buffers;
   FillApplyBuffers(buffers);
 
-  SpatialDecConcealmentInfo initInfo = MakeInfo(SpatialDecConcealState_Init);
-  EXPECT_EQ(SpatialDecConcealment_Apply(&initInfo, buffers.cmpIdxData,
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Init);
+  EXPECT_EQ(SpatialDecConcealment_Apply(&info, buffers.cmpIdxData,
                                         buffers.diffPtrs.data(), buffers.idxPrev.data(),
                                         buffers.dataMode.data(), kStartBand, kStopBand, 9,
                                         0, kNumParamSets),
@@ -90,19 +90,29 @@ TEST(SpatialDecConcealmentApplyTest, HandlesInitOkKeepAndDefaultStates) {
   EXPECT_EQ(buffers.diffStorage[0][kStartBand], 0);
   EXPECT_EQ(buffers.diffStorage[1][kStopBand - 1], 0);
   EXPECT_EQ(buffers.idxPrev[kStartBand], 61);
+}
 
+TEST(SpatialDecConcealmentApplyTest, OkStateLeavesBandsAndModesUnchanged) {
+  SpatialConcealApplyBuffers buffers;
   FillApplyBuffers(buffers);
-  SpatialDecConcealmentInfo okInfo = MakeInfo(SpatialDecConcealState_Ok);
-  EXPECT_EQ(SpatialDecConcealment_Apply(&okInfo, buffers.cmpIdxData, nullptr,
+
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Ok);
+  EXPECT_EQ(SpatialDecConcealment_Apply(&info, buffers.cmpIdxData, nullptr,
                                         buffers.idxPrev.data(), buffers.dataMode.data(),
                                         kStartBand, kStopBand, 9, 0, kNumParamSets),
             0);
   EXPECT_EQ(buffers.dataMode[0], -1);
+  EXPECT_EQ(buffers.dataMode[1], -1);
   EXPECT_EQ(buffers.idxPrev[kStartBand], 61);
+  EXPECT_EQ(buffers.idxPrev[kStopBand - 1], 63);
+}
 
+TEST(SpatialDecConcealmentApplyTest, KeepStateSetsKeepDataModeWithoutChangingBands) {
+  SpatialConcealApplyBuffers buffers;
   FillApplyBuffers(buffers);
-  SpatialDecConcealmentInfo keepInfo = MakeInfo(SpatialDecConcealState_Keep);
-  EXPECT_EQ(SpatialDecConcealment_Apply(&keepInfo, buffers.cmpIdxData,
+
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Keep);
+  EXPECT_EQ(SpatialDecConcealment_Apply(&info, buffers.cmpIdxData,
                                         buffers.diffPtrs.data(), buffers.idxPrev.data(),
                                         buffers.dataMode.data(), kStartBand, kStopBand, 9,
                                         0, kNumParamSets),
@@ -110,10 +120,15 @@ TEST(SpatialDecConcealmentApplyTest, HandlesInitOkKeepAndDefaultStates) {
   EXPECT_EQ(buffers.dataMode[0], 1);
   EXPECT_EQ(buffers.dataMode[1], 1);
   EXPECT_EQ(buffers.idxPrev[kStartBand], 61);
+  EXPECT_EQ(buffers.idxPrev[kStopBand - 1], 63);
+}
 
+TEST(SpatialDecConcealmentApplyTest, DefaultStateReplacesBandsWithDefaultValue) {
+  SpatialConcealApplyBuffers buffers;
   FillApplyBuffers(buffers);
-  SpatialDecConcealmentInfo defaultInfo = MakeInfo(SpatialDecConcealState_Default);
-  EXPECT_EQ(SpatialDecConcealment_Apply(&defaultInfo, buffers.cmpIdxData,
+
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Default);
+  EXPECT_EQ(SpatialDecConcealment_Apply(&info, buffers.cmpIdxData,
                                         buffers.diffPtrs.data(), buffers.idxPrev.data(),
                                         buffers.dataMode.data(), kStartBand, kStopBand, -7,
                                         0, kNumParamSets),
@@ -165,16 +180,20 @@ TEST(SpatialDecConcealmentApplyTest, FadesToAndFromDefaultUsingFixedPointBlend) 
   EXPECT_EQ(buffers.diffStorage[1][kStopBand - 1], 0);
 }
 
-TEST(SpatialDecConcealmentUpdateStateTest, TraversesStateMachineBranches) {
+TEST(SpatialDecConcealmentUpdateStateTest, InitStateTransitionsToOkForValidFrame) {
   SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Init);
-  info.concealParams.numKeepFrames = 2;
-  info.concealParams.numFadeOutFrames = 2;
-  info.concealParams.numFadeInFrames = 2;
 
   SpatialDecConcealment_UpdateState(&info, 1);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_Ok);
   EXPECT_EQ(info.cntStateFrames, 0u);
   EXPECT_EQ(info.cntValidFrames, 1u);
+}
+
+TEST(SpatialDecConcealmentUpdateStateTest,
+     KeepStateReachesFadeToDefaultAfterConfiguredInvalidFrames) {
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Ok);
+  info.concealParams.numKeepFrames = 2;
+  info.concealParams.numFadeOutFrames = 2;
 
   SpatialDecConcealment_UpdateState(&info, 0);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_Keep);
@@ -188,6 +207,13 @@ TEST(SpatialDecConcealmentUpdateStateTest, TraversesStateMachineBranches) {
   SpatialDecConcealment_UpdateState(&info, 0);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_FadeToDefault);
   EXPECT_EQ(info.cntStateFrames, 0u);
+}
+
+TEST(SpatialDecConcealmentUpdateStateTest,
+     FadeToDefaultStateTransitionsToDefaultAfterFadeOutLength) {
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_FadeToDefault);
+  info.concealParams.numFadeOutFrames = 2;
+  info.cntStateFrames = 0;
 
   SpatialDecConcealment_UpdateState(&info, 0);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_FadeToDefault);
@@ -195,10 +221,23 @@ TEST(SpatialDecConcealmentUpdateStateTest, TraversesStateMachineBranches) {
 
   SpatialDecConcealment_UpdateState(&info, 0);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_Default);
+}
+
+TEST(SpatialDecConcealmentUpdateStateTest,
+     DefaultStateTransitionsToFadeFromDefaultForValidFrameWhenFadeInEnabled) {
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_Default);
+  info.concealParams.numFadeInFrames = 2;
 
   SpatialDecConcealment_UpdateState(&info, 1);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_FadeFromDefault);
   EXPECT_EQ(info.cntValidFrames, 0u);
+}
+
+TEST(SpatialDecConcealmentUpdateStateTest,
+     FadeFromDefaultStateTransitionsToOkAfterEnoughValidFrames) {
+  SpatialDecConcealmentInfo info = MakeInfo(SpatialDecConcealState_FadeFromDefault);
+  info.concealParams.numFadeInFrames = 2;
+  info.cntValidFrames = 0;
 
   SpatialDecConcealment_UpdateState(&info, 1);
   EXPECT_EQ(info.concealState, SpatialDecConcealState_Ok);
