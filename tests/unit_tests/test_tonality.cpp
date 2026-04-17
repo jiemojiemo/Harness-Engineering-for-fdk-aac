@@ -32,14 +32,14 @@ TEST(FDKaacEncCalculateFullTonalityTest, MarksSilentBandsAsMaximumTonality) {
 }
 
 TEST(FDKaacEncCalculateFullTonalityTest, LimitsNonSilentHighRatioBandsToZeroTonality) {
-  FIXP_DBL spectrum[5] = {FL2FXCONST_DBL(0.5f), FL2FXCONST_DBL(0.25f),
+  FIXP_DBL spectrum[6] = {FL2FXCONST_DBL(0.5f), FL2FXCONST_DBL(0.25f),
                           FL2FXCONST_DBL(0.125f), FL2FXCONST_DBL(0.25f),
-                          FL2FXCONST_DBL(0.5f)};
+                          FL2FXCONST_DBL(0.5f), FL2FXCONST_DBL(0.125f)};
   INT maxScale[3] = {0, 6, 2};
   FIXP_DBL energy[3] = {FL2FXCONST_DBL(-1.0f), (FIXP_DBL)MAXVAL_DBL,
                         FL2FXCONST_DBL(0.0f)};
   FIXP_SGL tonality[3] = {};
-  INT offsets[4] = {0, 2, 4, 5};
+  INT offsets[4] = {0, 2, 4, 6};
 
   FDKaacEnc_CalculateFullTonality(spectrum, maxScale, energy, tonality, 3,
                                   offsets, 1);

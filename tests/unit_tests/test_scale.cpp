@@ -1,3 +1,5 @@
+#include <array>
+
 #include <gtest/gtest.h>
 
 #include "common_fix.h"
@@ -89,4 +91,42 @@ TEST(SaturateLeftShiftAltTest, SaturatesNegativeValuesAboveRange) {
   LONG value = -20000;
 
   EXPECT_EQ(SATURATE_LEFT_SHIFT_ALT(value, 1, 16), -32767);
+}
+
+TEST(ScaleValuesWithFactorTest, AppliesPositiveShiftAndHandlesRemainderSamples) {
+  std::array<FIXP_DBL, 6> values = {
+      (FIXP_DBL)(1 << 20),  (FIXP_DBL)(-(1 << 21)), (FIXP_DBL)(1 << 22),
+      (FIXP_DBL)(-(1 << 23)), (FIXP_DBL)(1 << 24),  (FIXP_DBL)(-(1 << 25))};
+  auto expected = values;
+  const FIXP_DBL factor = FL2FXCONST_DBL(0.5f);
+  const INT scalefactor = 1;
+  const INT shift = scalefactor + 1;
+
+  for (auto &value : expected) {
+    value = fMultDiv2(value, factor);
+    value <<= shift;
+  }
+
+  scaleValuesWithFactor(values.data(), factor, (INT)values.size(), scalefactor);
+
+  EXPECT_EQ(values, expected);
+}
+
+TEST(ScaleValuesWithFactorTest, AppliesNegativeShiftAndHandlesRemainderSamples) {
+  std::array<FIXP_DBL, 5> values = {
+      (FIXP_DBL)(1 << 24), (FIXP_DBL)(-(1 << 25)), (FIXP_DBL)(1 << 26),
+      (FIXP_DBL)(-(1 << 27)), (FIXP_DBL)(1 << 28)};
+  auto expected = values;
+  const FIXP_DBL factor = FL2FXCONST_DBL(0.75f);
+  const INT scalefactor = -4;
+  const INT shift = -(scalefactor + 1);
+
+  for (auto &value : expected) {
+    value = fMultDiv2(value, factor);
+    value >>= shift;
+  }
+
+  scaleValuesWithFactor(values.data(), factor, (INT)values.size(), scalefactor);
+
+  EXPECT_EQ(values, expected);
 }

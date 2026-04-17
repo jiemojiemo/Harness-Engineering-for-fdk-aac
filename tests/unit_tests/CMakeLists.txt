@@ -16,6 +16,7 @@ add_executable(fdk-aac_unit_tests
   test_chaosmeasure.cpp
   test_env_bit.cpp
   test_fixminmax.cpp
+  test_grp_data.cpp
   test_huff_dec.cpp
   test_interface.cpp
   test_ldfiltbank.cpp

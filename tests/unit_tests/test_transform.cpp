@@ -1,11 +1,12 @@
 #include <algorithm>
 #include <array>
-#include <functional>
 
 #include <gtest/gtest.h>
 
 #include "psy_const.h"
 #include "transform.h"
+
+INT FDKaacEnc_ShortWindowExponentsMatch(const SHORT mdctDataE[8]);
 
 namespace {
 
@@ -19,12 +20,6 @@ template <size_t N>
 bool AnyNonZero(const std::array<FIXP_DBL, N> &values) {
   return std::any_of(values.begin(), values.end(),
                      [](FIXP_DBL value) { return value != (FIXP_DBL)0; });
-}
-
-template <size_t N>
-bool AllEqual(const std::array<INT, N> &values) {
-  return std::adjacent_find(values.begin(), values.end(),
-                            std::not_equal_to<INT>()) == values.end();
 }
 
 struct MdctFixture {
@@ -43,7 +38,7 @@ std::array<INT_PCM, N> ZeroTimeData() {
 
 TEST(FDKaacEncTransformRealTest, ReturnsZeroForLongWindowZeroInput) {
   MdctFixture fixture;
-  auto timeData = ZeroTimeData<1024>();
+  auto timeData = ZeroTimeData<2048>();
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;
@@ -58,7 +53,7 @@ TEST(FDKaacEncTransformRealTest, ReturnsZeroForLongWindowZeroInput) {
 
 TEST(FDKaacEncTransformRealTest, ReturnsZeroForShortWindowZeroInput) {
   MdctFixture fixture;
-  auto timeData = ZeroTimeData<1024>();
+  auto timeData = ZeroTimeData<2048>();
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;
@@ -73,7 +68,7 @@ TEST(FDKaacEncTransformRealTest, ReturnsZeroForShortWindowZeroInput) {
 
 TEST(FDKaacEncTransformRealTest, RejectsInvalidBlockType) {
   MdctFixture fixture;
-  auto timeData = ZeroTimeData<1024>();
+  auto timeData = ZeroTimeData<2048>();
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;
@@ -87,8 +82,14 @@ TEST(FDKaacEncTransformRealTest, RejectsInvalidBlockType) {
 
 TEST(FDKaacEncTransformRealTest, AcceptsShortWindowWithLowOverlapShape) {
   MdctFixture fixture;
-  std::array<INT_PCM, 1024> timeData{};
-  std::fill(timeData.begin(), timeData.begin() + 128, 32767);
+  constexpr int kNoInSamples = 1024;
+  constexpr int kShortTransformLength = kNoInSamples / 8;
+  constexpr int kShortInputOffset =
+      (kNoInSamples - kShortTransformLength) / 2;
+  std::array<INT_PCM, 2048> timeData{};
+  std::fill(timeData.begin() + kShortInputOffset,
+            timeData.begin() + kShortInputOffset + kShortTransformLength,
+            32767);
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;
@@ -102,9 +103,31 @@ TEST(FDKaacEncTransformRealTest, AcceptsShortWindowWithLowOverlapShape) {
   EXPECT_TRUE(AnyNonZero(mdctData));
 }
 
+TEST(ShortWindowExponentMatchTest, ReturnsTrueWhenAllExponentsMatch) {
+  const SHORT mdctDataE[8] = {9, 9, 9, 9, 9, 9, 9, 9};
+
+  EXPECT_EQ(FDKaacEnc_ShortWindowExponentsMatch(mdctDataE), 1);
+}
+
+TEST(ShortWindowExponentMatchTest, ReturnsFalseWhenAnyAdjacentExponentDiffers) {
+  const std::array<std::array<SHORT, 8>, 7> cases = {{
+      {{10, 9, 9, 9, 9, 9, 9, 9}},
+      {{9, 10, 9, 9, 9, 9, 9, 9}},
+      {{9, 9, 10, 9, 9, 9, 9, 9}},
+      {{9, 9, 9, 10, 9, 9, 9, 9}},
+      {{9, 9, 9, 9, 10, 9, 9, 9}},
+      {{9, 9, 9, 9, 9, 10, 9, 9}},
+      {{9, 9, 9, 9, 9, 9, 10, 9}},
+  }};
+
+  for (const auto &mdctDataE : cases) {
+    EXPECT_EQ(FDKaacEnc_ShortWindowExponentsMatch(mdctDataE.data()), 0);
+  }
+}
+
 TEST(FDKaacEncTransformRealTest, AcceptsStopWindowWithLowOverlapShape) {
   MdctFixture fixture;
-  auto timeData = ZeroTimeData<1024>();
+  auto timeData = ZeroTimeData<2048>();
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;
@@ -119,7 +142,7 @@ TEST(FDKaacEncTransformRealTest, AcceptsStopWindowWithLowOverlapShape) {
 
 TEST(FDKaacEncTransformRealTest, AcceptsStartWindowWithLowOverlapShape) {
   MdctFixture fixture;
-  auto timeData = ZeroTimeData<1024>();
+  auto timeData = ZeroTimeData<2048>();
   std::array<FIXP_DBL, 1024> mdctData{};
   INT prevWindowShape = KBD_WINDOW;
   INT mdctDataE = -1;

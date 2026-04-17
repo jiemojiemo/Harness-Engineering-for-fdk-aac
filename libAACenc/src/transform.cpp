@@ -114,6 +114,13 @@ amm-info@iis.fraunhofer.de
 #if defined(__arm__)
 #endif
 
+INT FDKaacEnc_ShortWindowExponentsMatch(const SHORT mdctData_e[8]) {
+  return mdctData_e[0] == mdctData_e[1] && mdctData_e[1] == mdctData_e[2] &&
+         mdctData_e[2] == mdctData_e[3] && mdctData_e[3] == mdctData_e[4] &&
+         mdctData_e[4] == mdctData_e[5] && mdctData_e[5] == mdctData_e[6] &&
+         mdctData_e[6] == mdctData_e[7];
+}
+
 INT FDKaacEnc_Transform_Real(const INT_PCM *pTimeData,
                              FIXP_DBL *RESTRICT mdctData, const INT blockType,
                              const INT windowShape, INT *prevWindowShape,
@@ -155,13 +162,9 @@ INT FDKaacEnc_Transform_Real(const INT_PCM *pTimeData,
   mdct_block(mdctPers, timeData, frameLength, mdctData, numSpec, numMdctLines,
              FDKgetWindowSlope(fr, windowShape), fr, mdctData_e);
 
-  if (blockType == SHORT_WINDOW) {
-    if (!(mdctData_e[0] == mdctData_e[1] && mdctData_e[1] == mdctData_e[2] &&
-          mdctData_e[2] == mdctData_e[3] && mdctData_e[3] == mdctData_e[4] &&
-          mdctData_e[4] == mdctData_e[5] && mdctData_e[5] == mdctData_e[6] &&
-          mdctData_e[6] == mdctData_e[7])) {
-      return -1;
-    }
+  if (blockType == SHORT_WINDOW && !FDKaacEnc_ShortWindowExponentsMatch(
+                                      mdctData_e)) {
+    return -1;
   }
   *prevWindowShape = windowShape;
   *pMdctData_e = mdctData_e[0];

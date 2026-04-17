@@ -106,3 +106,35 @@ TEST(CBlockDecodeHuffmanWordCBTest, DecodesLeafThatPushesBackOneBit) {
 
   EXPECT_EQ(value, 3);
 }
+
+TEST(CBlockScaleSpectralDataTest, ScalesBandsUsingWindowMaximumAndBandOffsets) {
+  CAacDecoderChannelInfo channelInfo{};
+  CAacDecoderDynamicData dynData{};
+  channelInfo.pDynData = &dynData;
+  channelInfo.pSpectralCoefficient = reinterpret_cast<SPECTRAL_PTR>(
+      static_cast<FIXP_DBL *>(nullptr));
+  channelInfo.granuleLength = 16;
+  channelInfo.icsInfo.WindowSequence = BLOCK_LONG;
+  channelInfo.icsInfo.WindowGroups = 1;
+  channelInfo.icsInfo.WindowGroupLength[0] = 1;
+
+  std::array<FIXP_DBL, 16> spectrum = {
+      4000, 4004, 4008, 4012, 4016, 4020, 4024, 4028,
+      8000, 8004, 8008, 8012, 0,    0,    0,    0};
+  channelInfo.pSpectralCoefficient = spectrum.data();
+
+  dynData.aSfbScale[0] = 3;
+  dynData.aSfbScale[1] = 5;
+
+  const SHORT bandOffsets[] = {0, 8, 12};
+  SamplingRateInfo samplingRateInfo{};
+  samplingRateInfo.ScaleFactorBands_Long = bandOffsets;
+
+  CBlock_ScaleSpectralData(&channelInfo, 2, &samplingRateInfo);
+
+  EXPECT_EQ(channelInfo.specScale[0], 5);
+  EXPECT_EQ(spectrum[0], 1000);
+  EXPECT_EQ(spectrum[7], 1007);
+  EXPECT_EQ(spectrum[8], 8000);
+  EXPECT_EQ(spectrum[11], 8012);
+}
