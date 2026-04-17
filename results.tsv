@@ -109,3 +109,4 @@ b5355d7	libSYS/src/genericStds.cpp	continue	53.12%	7.14%	covered zero-request al
 6b7b1f2	libSYS/src/syslib_channelMapDescr.cpp	done	94.64%	7.29%	covered descriptor initialization, validation, pass-through, fallback, and large-map branch paths
 c5843b5	libSBRenc/src/invf_est.cpp	continue	0.00%	7.29%	baseline
 c5843b5	libSBRenc/src/invf_est.cpp	continue	82.61%	7.41%	covered detector region selection, transient and non-transient decision paths, and init/reset plus minimal qmf detector flow
+cc8f4b0	libAACdec/src/usacdec_lpd.cpp	continue	7.21%	8.26%	covered low-pass filter and bass post-filter zero-signal branch paths
