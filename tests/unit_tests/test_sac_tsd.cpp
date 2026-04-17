@@ -2,7 +2,8 @@
 
 #include <gtest/gtest.h>
 
-#include "../../libSACdec/src/sac_tsd.cpp"
+#include "../../libSACdec/src/sac_tsd.h"
+#include "../../libSACdec/src/sac_tsd_internal.h"
 
 namespace {
 

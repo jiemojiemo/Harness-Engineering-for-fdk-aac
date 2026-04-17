@@ -2,19 +2,8 @@
 
 #include <gtest/gtest.h>
 
-#define FDKsbrEnc_sbrNoiseFloorEstimateQmf \
-  FDKsbrEnc_sbrNoiseFloorEstimateQmf_for_test
-#define FDKsbrEnc_InitSbrNoiseFloorEstimate \
-  FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test
-#define FDKsbrEnc_resetSbrNoiseFloorEstimate \
-  FDKsbrEnc_resetSbrNoiseFloorEstimate_for_test
-#define FDKsbrEnc_deleteSbrNoiseFloorEstimate \
-  FDKsbrEnc_deleteSbrNoiseFloorEstimate_for_test
-#include "../../libSBRenc/src/nf_est.cpp"
-#undef FDKsbrEnc_sbrNoiseFloorEstimateQmf
-#undef FDKsbrEnc_InitSbrNoiseFloorEstimate
-#undef FDKsbrEnc_resetSbrNoiseFloorEstimate
-#undef FDKsbrEnc_deleteSbrNoiseFloorEstimate
+#include "../../libSBRenc/src/nf_est.h"
+#include "../../libSBRenc/src/nf_est_internal.h"
 
 namespace {
 
@@ -141,7 +130,7 @@ TEST(NfEstInitTest, ConfiguresSpeechDefaultsAndUnityOffset) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
   const UCHAR freqBandTable[] = {1, 3};
 
-  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(
+  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(
                 &estimate, 6, freqBandTable, 1, 0, 0, 16, 1u),
             0);
 
@@ -160,7 +149,7 @@ TEST(NfEstInitTest, ConfiguresMusicDefaultsAndScaledOffset) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
   const UCHAR freqBandTable[] = {1, 3};
 
-  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(
+  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(
                 &estimate, 3, freqBandTable, 1, 0, 6, 16, 0u),
             0);
 
@@ -175,7 +164,7 @@ TEST(NfEstInitTest, MapsNegativeThreeDecibelLimitToOneEighth) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
   const UCHAR freqBandTable[] = {1, 3};
 
-  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(
+  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(
                 &estimate, -3, freqBandTable, 1, 0, 0, 16, 0u),
             0);
 
@@ -186,7 +175,7 @@ TEST(NfEstInitTest, FallsBackToFullScaleForUnknownAnalysisMaxLevel) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
   const UCHAR freqBandTable[] = {1, 3};
 
-  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(
+  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(
                 &estimate, 1, freqBandTable, 1, 0, 0, 16, 0u),
             0);
 
@@ -197,9 +186,8 @@ TEST(NfEstInitTest, PropagatesResetFailures) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
   const UCHAR freqBandTable[] = {4};
 
-  EXPECT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(&estimate, 6,
-                                                         freqBandTable, 0, 0, 0,
-                                                         16, 0u),
+  EXPECT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(&estimate, 6, freqBandTable, 0,
+                                                0, 0, 16, 0u),
             1);
 }
 
@@ -208,8 +196,7 @@ TEST(NfEstResetTest, UsesSingleNoiseBandWhenNoiseBandsAreDisabled) {
   const UCHAR freqBandTable[] = {5, 9, 13};
   estimate.noiseBands = 0;
 
-  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate_for_test(&estimate, freqBandTable,
-                                                          2),
+  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate(&estimate, freqBandTable, 2),
             0);
 
   EXPECT_EQ(estimate.noNoiseBands, 1);
@@ -222,8 +209,7 @@ TEST(NfEstResetTest, ClampsComputedNoiseBandsToSupportedMaximum) {
   const UCHAR freqBandTable[] = {1, 2, 4, 8, 16, 32, 64};
   estimate.noiseBands = 10;
 
-  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate_for_test(&estimate, freqBandTable,
-                                                          6),
+  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate(&estimate, freqBandTable, 6),
             0);
 
   EXPECT_EQ(estimate.noNoiseBands, MAX_NUM_NOISE_COEFFS);
@@ -236,8 +222,7 @@ TEST(NfEstResetTest, RoundsVerySmallDerivedBandCountsUpToOne) {
   const UCHAR freqBandTable[] = {10, 11};
   estimate.noiseBands = 1;
 
-  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate_for_test(&estimate, freqBandTable,
-                                                          1),
+  ASSERT_EQ(FDKsbrEnc_resetSbrNoiseFloorEstimate(&estimate, freqBandTable, 1),
             0);
 
   EXPECT_EQ(estimate.noNoiseBands, 1);
@@ -258,14 +243,13 @@ TEST(NfEstEstimateQmfTest, ProcessesSingleNoiseEnvelope) {
   FIXP_DBL noiseLevels[MAX_NUM_NOISE_VALUES] = {};
   INVF_MODE invFiltLevels[] = {INVF_HIGH_LEVEL};
 
-  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate_for_test(&estimate, 6,
-                                                         reinterpret_cast<const UCHAR*>(
-                                                             (const UCHAR[]){1, 3}),
-                                                         1, 0, 0, 16, 0u),
+  const UCHAR freqBandTable[] = {1, 3};
+  ASSERT_EQ(FDKsbrEnc_InitSbrNoiseFloorEstimate(&estimate, 6, freqBandTable, 1,
+                                                0, 0, 16, 0u),
             0);
   frameInfo.nNoiseEnvelopes = 1;
 
-  FDKsbrEnc_sbrNoiseFloorEstimateQmf_for_test(
+  FDKsbrEnc_sbrNoiseFloorEstimateQmf(
       &estimate, &frameInfo, noiseLevels, quotaMatrix.data(), indexVector, 0, 0,
       3, 1, invFiltLevels, 0);
 
@@ -302,7 +286,7 @@ TEST(NfEstEstimateQmfTest, ProcessesTwoNoiseEnvelopesAcrossBands) {
 
   frameInfo.nNoiseEnvelopes = 2;
 
-  FDKsbrEnc_sbrNoiseFloorEstimateQmf_for_test(
+  FDKsbrEnc_sbrNoiseFloorEstimateQmf(
       &estimate, &frameInfo, noiseLevels, quotaMatrix.data(), indexVector, 0, 0,
       3, 0, invFiltLevels, 0);
 
@@ -317,8 +301,8 @@ TEST(NfEstEstimateQmfTest, ProcessesTwoNoiseEnvelopesAcrossBands) {
 TEST(NfEstDeleteTest, AcceptsNullAndValidHandles) {
   SBR_NOISE_FLOOR_ESTIMATE estimate = {};
 
-  FDKsbrEnc_deleteSbrNoiseFloorEstimate_for_test(nullptr);
-  FDKsbrEnc_deleteSbrNoiseFloorEstimate_for_test(&estimate);
+  FDKsbrEnc_deleteSbrNoiseFloorEstimate(nullptr);
+  FDKsbrEnc_deleteSbrNoiseFloorEstimate(&estimate);
 
   SUCCEED();
 }

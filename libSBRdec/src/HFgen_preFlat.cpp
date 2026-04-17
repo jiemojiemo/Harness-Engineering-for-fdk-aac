@@ -104,6 +104,7 @@ amm-info@iis.fraunhofer.de
 *******************************************************************************/
 
 #include "HFgen_preFlat.h"
+#include "HFgen_preFlat_internal.h"
 
 #define POLY_ORDER 3
 #define MAXLOWBANDS 32
@@ -724,8 +725,8 @@ static void choleskySolve(const int numBands, FIXP_DBL *RESTRICT b,
  * \param[out] p         output polynomial coefficients (mantissa)
  * \param[out] p_sf      exponents of p[]
  */
-static void polyfit(const int numBands, const FIXP_DBL *const y, const int y_sf,
-                    FIXP_DBL *RESTRICT p, int *RESTRICT p_sf) {
+void polyfit(const int numBands, const FIXP_DBL *const y, const int y_sf,
+             FIXP_DBL *RESTRICT p, int *RESTRICT p_sf) {
   int i, k;
   LONG v[POLY_ORDER + 1];
   int sum_saftey = getLog2[numBands - 1];
@@ -797,8 +798,8 @@ static void polyfit(const int numBands, const FIXP_DBL *const y, const int y_sf,
  *
  * \return             result y(x)
  */
-static FIXP_DBL polyval(const FIXP_DBL *const p, const int *const p_sf,
-                        const int x_int, int *out_sf) {
+FIXP_DBL polyval(const FIXP_DBL *const p, const int *const p_sf,
+                 const int x_int, int *out_sf) {
   FDK_ASSERT(x_int <= 31); /* otherwise getLog2[] needs more elements */
 
   int k, x_sf;

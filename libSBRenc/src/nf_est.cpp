@@ -101,14 +101,15 @@ amm-info@iis.fraunhofer.de
 *******************************************************************************/
 
 #include "nf_est.h"
+#include "nf_est_internal.h"
 
 #include "sbr_misc.h"
 
 #include "genericStds.h"
 
 /* smoothFilter[4]  = {0.05857864376269f, 0.2f, 0.34142135623731f, 0.4f}; */
-static const FIXP_DBL smoothFilter[4] = {0x077f813d, 0x19999995, 0x2bb3b1f5,
-                                         0x33333335};
+const FIXP_DBL smoothFilter[4] = {0x077f813d, 0x19999995, 0x2bb3b1f5,
+                                  0x33333335};
 
 /* static const INT smoothFilterLength = 4; */
 
@@ -122,8 +123,6 @@ static const FIXP_DBL QuantOffset = (INT)0xfc000000; /* ld64(0.25) */
 #define max(a, b) (a > b ? a : b)
 #endif
 
-#define NOISE_FLOOR_OFFSET_SCALING (4)
-
 /**************************************************************************/
 /*!
   \brief     The function applies smoothing to the noise levels.
@@ -134,7 +133,7 @@ static const FIXP_DBL QuantOffset = (INT)0xfc000000; /* ld64(0.25) */
 
 */
 /**************************************************************************/
-static void smoothingOfNoiseLevels(
+void smoothingOfNoiseLevels(
     FIXP_DBL *NoiseLevels, /*!< pointer to noise-floor levels.*/
     INT nEnvelopes,        /*!< Number of noise floor envelopes.*/
     INT noNoiseBands, /*!< Number of noise bands for every noise floor envelope.
@@ -187,7 +186,7 @@ static void smoothingOfNoiseLevels(
 
 */
 /**************************************************************************/
-static void qmfBasedNoiseFloorDetection(
+void qmfBasedNoiseFloorDetection(
     FIXP_DBL *noiseLevel,            /*!< Pointer to vector to
                                         store the noise levels
                                         in.*/
@@ -411,10 +410,10 @@ void FDKsbrEnc_sbrNoiseFloorEstimateQmf(
 
 */
 /**************************************************************************/
-static INT downSampleLoRes(INT *v_result,                 /*!<    */
-                           INT num_result,                /*!<    */
-                           const UCHAR *freqBandTableRef, /*!<    */
-                           INT num_Ref)                   /*!<    */
+INT downSampleLoRes(INT *v_result,                 /*!<    */
+                    INT num_result,                /*!<    */
+                    const UCHAR *freqBandTableRef, /*!<    */
+                    INT num_Ref)                   /*!<    */
 {
   INT step;
   INT i, j;

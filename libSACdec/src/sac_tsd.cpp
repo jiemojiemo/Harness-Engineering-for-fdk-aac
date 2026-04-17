@@ -101,8 +101,8 @@ amm-info@iis.fraunhofer.de
 *******************************************************************************/
 
 #include "sac_tsd.h"
+#include "sac_tsd_internal.h"
 
-#define TSD_START_BAND (7)
 #define SIZE_S (4)
 #define SIZE_C (5)
 
@@ -134,7 +134,7 @@ static const FIXP_DPK phiTsd[8] = {
     {{(FIXP_DBL)0x5a82799a, (FIXP_DBL)0xa57d8666}}};
 
 /*** Static Functions ***/
-static void longmult1(USHORT a[], USHORT b, USHORT d[], int len) {
+void longmult1(USHORT a[], USHORT b, USHORT d[], int len) {
   int k;
   ULONG tmp;
   ULONG b0 = (ULONG)b;
@@ -148,7 +148,7 @@ static void longmult1(USHORT a[], USHORT b, USHORT d[], int len) {
   }
 }
 
-static void longdiv(USHORT b[], USHORT a, USHORT d[], USHORT *pr, int len) {
+void longdiv(USHORT b[], USHORT a, USHORT d[], USHORT *pr, int len) {
   ULONG r;
   ULONG tmp;
   int k;
@@ -170,7 +170,7 @@ static void longdiv(USHORT b[], USHORT a, USHORT d[], USHORT *pr, int len) {
   *pr = (USHORT)r;
 }
 
-static void longsub(USHORT a[], USHORT b[], int lena, int lenb) {
+void longsub(USHORT a[], USHORT b[], int lena, int lenb) {
   int h;
   LONG carry = 0;
 
@@ -192,7 +192,7 @@ static void longsub(USHORT a[], USHORT b[], int lena, int lenb) {
   return;
 }
 
-static int longcompare(USHORT a[], USHORT b[], int len) {
+int longcompare(USHORT a[], USHORT b[], int len) {
   int i;
 
   for (i = len - 1; i > 0; i--) {

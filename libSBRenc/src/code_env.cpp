@@ -101,6 +101,7 @@ amm-info@iis.fraunhofer.de
 *******************************************************************************/
 
 #include "code_env.h"
+#include "code_env_internal.h"
 #include "sbrenc_rom.h"
 
 /*****************************************************************************
@@ -264,7 +265,7 @@ INT FDKsbrEnc_InitSbrHuffmanTables(HANDLE_SBR_ENV_DATA sbrEnvData,
  Return:        INT
 
 *******************************************************************************/
-static INT indexLow2High(INT offset, INT index, FREQ_RES res) {
+INT indexLow2High(INT offset, INT index, FREQ_RES res) {
   if (res == FREQ_RES_LOW) {
     if (offset >= 0) {
       if (index < offset)
@@ -293,8 +294,8 @@ static INT indexLow2High(INT offset, INT index, FREQ_RES res) {
  Return:        none
 
 *******************************************************************************/
-static void mapLowResEnergyVal(SCHAR currVal, SCHAR *prevData, INT offset,
-                               INT index, FREQ_RES res) {
+void mapLowResEnergyVal(SCHAR currVal, SCHAR *prevData, INT offset, INT index,
+                        FREQ_RES res) {
   if (res == FREQ_RES_LOW) {
     if (offset >= 0) {
       if (index < offset)
@@ -333,10 +334,9 @@ static void mapLowResEnergyVal(SCHAR currVal, SCHAR *prevData, INT offset,
  Return:        INT
 
 *******************************************************************************/
-static INT computeBits(SCHAR *delta, INT codeBookScfLavLevel,
-                       INT codeBookScfLavBalance, const UCHAR *hufftableLevel,
-                       const UCHAR *hufftableBalance, INT coupling,
-                       INT channel) {
+INT computeBits(SCHAR *delta, INT codeBookScfLavLevel,
+                INT codeBookScfLavBalance, const UCHAR *hufftableLevel,
+                const UCHAR *hufftableBalance, INT coupling, INT channel) {
   INT index;
   INT delta_bits = 0;
 

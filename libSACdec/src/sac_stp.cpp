@@ -101,6 +101,7 @@ amm-info@iis.fraunhofer.de
 *******************************************************************************/
 
 #include "sac_stp.h"
+#include "sac_stp_internal.h"
 #include "sac_calcM1andM2.h"
 #include "sac_bitdec.h"
 #include "FDK_matrixCalloc.h"
@@ -109,9 +110,7 @@ amm-info@iis.fraunhofer.de
 #define SF_FREQ_DOMAIN_HEADROOM (2 * (1))
 
 #define BP_GF_START 6
-#define BP_GF_SIZE 25
 #define HP_SIZE 9
-#define STP_UPDATE_ENERGY_RATE 32
 
 #define SF_WET 5
 #define SF_DRY \
@@ -128,8 +127,6 @@ amm-info@iis.fraunhofer.de
              bit due to fPow2Div2() usage */
 #define SF_PRODUCT_BP_GF 13
 #define SF_PRODUCT_BP_GF_GF 26
-#define SF_SCALE 2
-
 #define SF_SCALE_LD64 FL2FXCONST_DBL(0.03125)      /* LD64((1<<SF_SCALE))*/
 #define STP_LPF_COEFF1__FDK FL2FXCONST_DBL(0.950f) /* 0.95 */
 #define ONE_MINUS_STP_LPF_COEFF1__FDK FL2FXCONST_DBL(0.05f) /* 1.0 - 0.95 */
@@ -195,21 +192,9 @@ amm-info@iis.fraunhofer.de
     scale[wetIdx] = CalcInvLdData(tmp);                                        \
   }
 
-struct STP_DEC {
-  FIXP_DBL runDryEner[MAX_INPUT_CHANNELS];
-  FIXP_DBL runWetEner[MAX_OUTPUT_CHANNELS];
-  FIXP_DBL oldDryEnerLD64[MAX_INPUT_CHANNELS];
-  FIXP_DBL oldWetEnerLD64[MAX_OUTPUT_CHANNELS];
-  FIXP_DBL prev_tp_scale[MAX_OUTPUT_CHANNELS];
-  const FIXP_CFG *BP;
-  const FIXP_CFG *BP_GF;
-  int update_old_ener;
-};
-
-inline void combineSignalCplx(FIXP_DBL *hybOutputRealDry,
-                              FIXP_DBL *hybOutputImagDry,
-                              FIXP_DBL *hybOutputRealWet,
-                              FIXP_DBL *hybOutputImagWet, int bands) {
+void combineSignalCplx(FIXP_DBL *hybOutputRealDry, FIXP_DBL *hybOutputImagDry,
+                       FIXP_DBL *hybOutputRealWet,
+                       FIXP_DBL *hybOutputImagWet, int bands) {
   int n;
 
   for (n = bands - 1; n >= 0; n--) {
@@ -220,12 +205,11 @@ inline void combineSignalCplx(FIXP_DBL *hybOutputRealDry,
   }
 }
 
-inline void combineSignalCplxScale1(FIXP_DBL *hybOutputRealDry,
-                                    FIXP_DBL *hybOutputImagDry,
-                                    FIXP_DBL *hybOutputRealWet,
-                                    FIXP_DBL *hybOutputImagWet,
-                                    const FIXP_CFG *pBP, FIXP_DBL scaleX,
-                                    int bands) {
+void combineSignalCplxScale1(FIXP_DBL *hybOutputRealDry,
+                             FIXP_DBL *hybOutputImagDry,
+                             FIXP_DBL *hybOutputRealWet,
+                             FIXP_DBL *hybOutputImagWet, const FIXP_CFG *pBP,
+                             FIXP_DBL scaleX, int bands) {
   int n;
   FIXP_DBL scaleY;
   for (n = bands - 1; n >= 0; n--) {
@@ -242,11 +226,11 @@ inline void combineSignalCplxScale1(FIXP_DBL *hybOutputRealDry,
   }
 }
 
-inline void combineSignalCplxScale2(FIXP_DBL *hybOutputRealDry,
-                                    FIXP_DBL *hybOutputImagDry,
-                                    FIXP_DBL *hybOutputRealWet,
-                                    FIXP_DBL *hybOutputImagWet, FIXP_DBL scaleX,
-                                    int bands) {
+void combineSignalCplxScale2(FIXP_DBL *hybOutputRealDry,
+                             FIXP_DBL *hybOutputImagDry,
+                             FIXP_DBL *hybOutputRealWet,
+                             FIXP_DBL *hybOutputImagWet, FIXP_DBL scaleX,
+                             int bands) {
   int n;
 
   for (n = bands - 1; n >= 0; n--) {

@@ -3,7 +3,8 @@
 
 #include <gtest/gtest.h>
 
-#include "../../libSBRdec/src/HFgen_preFlat.cpp"
+#include "../../libSBRdec/src/HFgen_preFlat.h"
+#include "../../libSBRdec/src/HFgen_preFlat_internal.h"
 
 namespace {
 
@@ -29,10 +30,10 @@ double ToDouble(FIXP_DBL value, int exponent = 0) {
 }  // namespace
 
 TEST(HfgenPreFlatPolyvalTest, ReturnsLastCoefficientWhenEvaluatedAtZero) {
-  const std::array<FIXP_DBL, POLY_ORDER + 1> coefficients = {
+  const std::array<FIXP_DBL, HFGEN_PREFLAT_POLY_ORDER + 1> coefficients = {
       FL2FXCONST_DBL(0.125f), FL2FXCONST_DBL(-0.0625f),
       FL2FXCONST_DBL(0.25f), FL2FXCONST_DBL(0.375f)};
-  const std::array<int, POLY_ORDER + 1> exponents = {0, 0, 0, 0};
+  const std::array<int, HFGEN_PREFLAT_POLY_ORDER + 1> exponents = {0, 0, 0, 0};
   int outputExponent = -1;
 
   const FIXP_DBL result =
@@ -44,10 +45,10 @@ TEST(HfgenPreFlatPolyvalTest, ReturnsLastCoefficientWhenEvaluatedAtZero) {
 
 TEST(HfgenPreFlatPolyvalTest,
      PreservesAConstantPolynomialForPositiveAbscissas) {
-  const std::array<FIXP_DBL, POLY_ORDER + 1> coefficients = {
+  const std::array<FIXP_DBL, HFGEN_PREFLAT_POLY_ORDER + 1> coefficients = {
       FL2FXCONST_DBL(0.0f), FL2FXCONST_DBL(0.0f), FL2FXCONST_DBL(0.0f),
       FL2FXCONST_DBL(0.375f)};
-  const std::array<int, POLY_ORDER + 1> exponents = {0, 0, 0, 0};
+  const std::array<int, HFGEN_PREFLAT_POLY_ORDER + 1> exponents = {0, 0, 0, 0};
 
   for (int x = 1; x <= 7; ++x) {
     int outputExponent = 0;
@@ -60,8 +61,8 @@ TEST(HfgenPreFlatPolyvalTest,
 
 TEST(HfgenPreFlatPolyfitTest, ReconstructsCubicSamplesAcrossFiveBands) {
   std::array<FIXP_DBL, 5> samples = {};
-  std::array<FIXP_DBL, POLY_ORDER + 1> coefficients = {};
-  std::array<int, POLY_ORDER + 1> exponents = {};
+  std::array<FIXP_DBL, HFGEN_PREFLAT_POLY_ORDER + 1> coefficients = {};
+  std::array<int, HFGEN_PREFLAT_POLY_ORDER + 1> exponents = {};
 
   for (int x = 0; x < 5; ++x) {
     const double sample =
