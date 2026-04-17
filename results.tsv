@@ -114,3 +114,4 @@ bd79bb8	libAACdec/src/rvlc.cpp	continue	8.00%	8.36%	covered RVLC side-info parsi
 a666a86	libAACenc/src/sf_estim.cpp	continue	11.52%	8.49%	covered form factor output and zero-energy scale-factor clearing paths
 3e43d19	libFDK/src/nlc_dec.cpp	continue	14.52%	8.66%	covered PCM data pair decoding and IPD symmetry restoration paths
 4713544	libSBRenc/src/fram_gen.cpp	continue	23.86%	8.91%	covered frame generator initialization, static frame tables, and low-delay transient FIXFIXonly output
+7d8f066	libAACdec/src/channel.cpp	continue	20.00%	9.12%	covered codebook table initialization and early channel element parse error paths; remaining gaps require deeper decode/tool pipelines

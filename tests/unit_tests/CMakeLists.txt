@@ -23,6 +23,7 @@ add_executable(fdk-aac_unit_tests
   test_block.cpp
   test_clz_arm.cpp
   test_channelinfo.cpp
+  test_channel.cpp
   test_chaosmeasure.cpp
   test_drcDec_reader.cpp
   test_env_calc.cpp
