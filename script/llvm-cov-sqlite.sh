@@ -51,7 +51,7 @@ PYTHON_BIN="${PYTHON_BIN:-python3}"
 LLVM_COV_BIN="${LLVM_COV_BIN:-$(find_llvm_cov)}"
 IGNORE_REGEX="${IGNORE_REGEX:-(3rdparty|tests/unit_tests|/Applications/Xcode|/Library/Developer/CommandLineTools|/usr/include|googletest)}"
 DB_FILE="${DB_FILE:-${1:-$BUILD_DIR/coverage.sqlite3}}"
-EXPORT_JSON="$(mktemp /tmp/fdk-aac-coverage-export.XXXXXX.json)"
+EXPORT_JSON="$(mktemp "${TMPDIR:-/tmp}/fdk-aac-coverage-export.XXXXXX")"
 
 trap 'rm -f "$EXPORT_JSON"' EXIT
 

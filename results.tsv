@@ -15,3 +15,5 @@ c737b66e3a75e0bb6d719c416839c7cd0c207cf7	libSBRenc/src/mh_det.cpp	continue	32.67
 040302ffbce8f90ed5f785d6b96b7dd97a899a78	libSACenc/src/sacenc_framewindowing.cpp	continue	79.33%	24.73%	cover frame-window lifecycle list helpers transient framing frame-keep and analysis-window branches
 af9ccb8804f827035a832bd8dfa601ebdef94c4a	libAACenc/src/aacenc.cpp	continue	2.76%	24.73%	baseline
 af9ccb8804f827035a832bd8dfa601ebdef94c4a	libAACenc/src/aacenc.cpp	continue	24.23%	25.02%	cover bitrate math vbr selection reservoir defaults lifecycle and ancillary helpers
+11dcffe	libMpegTPDec/src/tpdec_asc.cpp	continue	29.95%	25.97%	cover program config, asc parsing helpers, usac frame length, config storage, and extension parse branches
+11dcffe	libMpegTPDec/src/tpdec_adts.cpp	continue	69.79%	25.97%	cover adts header, crc, raw data block, pce restore, and writer branch paths

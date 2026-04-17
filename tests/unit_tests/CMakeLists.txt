@@ -111,6 +111,7 @@ add_executable(fdk-aac_unit_tests
   test_transcendent.cpp
   test_transform.cpp
   test_tpdec_adif.cpp
+  test_tpdec_asc.cpp
   test_tpdec_adts.cpp
   test_tp_data.cpp
   test_tpdec_drm.cpp

@@ -55,7 +55,7 @@ PROFDATA_FILE="$BUILD_DIR/coverage.profdata"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 LLVM_COV_BIN="${LLVM_COV_BIN:-$(find_llvm_cov)}"
 SOURCE_FILE="$(absolute_path "$1")"
-EXPORT_JSON="$(mktemp /tmp/fdk-aac-file-coverage.XXXXXX.json)"
+EXPORT_JSON="$(mktemp "${TMPDIR:-/tmp}/fdk-aac-file-coverage.XXXXXX")"
 
 trap 'rm -f "$EXPORT_JSON"' EXIT
 

@@ -12,7 +12,7 @@ SHOW_FILE="${SHOW_FILE:-$BUILD_DIR/coverage-show.txt}"
 TEST_BINARY="$BUILD_DIR/tests/unit_tests/fdk-aac_unit_tests"
 RUN_UNIT_TESTS_SCRIPT="$ROOT_DIR/script/run-unit-tests.sh"
 IGNORE_REGEX='(3rdparty|tests/unit_tests|/Applications/Xcode|/Library/Developer/CommandLineTools|/usr/include|googletest)'
-TMP_PROFDATA_FILE="$(mktemp /tmp/fdk-aac-coverage.XXXXXX.profdata)"
+TMP_PROFDATA_FILE="$(mktemp "${TMPDIR:-/tmp}/fdk-aac-coverage.XXXXXX")"
 
 mkdir -p "$PROFILE_DIR"
 trap 'rm -f "$TMP_PROFDATA_FILE"' EXIT
