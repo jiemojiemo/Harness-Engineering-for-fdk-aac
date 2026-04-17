@@ -178,6 +178,25 @@ tmp_stdout="$(mktemp /tmp/codex-run-once.stdout.XXXXXX)"
 tmp_stderr="$(mktemp /tmp/codex-run-once.stderr.XXXXXX)"
 trap 'rm -f "$tmp_stdout" "$tmp_stderr"' EXIT
 
+is_signal_exit_status() {
+  local status="$1"
+  [[ "$status" == "130" || "$status" == "143" ]]
+}
+
+replay_quiet_failure() {
+  local status="$1"
+
+  if is_signal_exit_status "$status"; then
+    exit "$status"
+  fi
+
+  cat "$tmp_stderr" >&2
+  if [[ -s "$tmp_stdout" ]]; then
+    cat "$tmp_stdout"
+  fi
+  exit "$status"
+}
+
 if (( STREAM_OUTPUT )); then
   printf '[run_codex_once_with_prompt] cwd=%s\n' "$WORK_DIR" >&2
   printf '[run_codex_once_with_prompt] prompt_file=%s\n' "$PROMPT_FILE" >&2
@@ -196,12 +215,10 @@ if [[ -n "$JSON_FILE" ]]; then
       exit 1
     fi
   else
-    if ! printf '%s' "$prompt_text" | "${cmd[@]}" - >"$tmp_stdout" 2>"$tmp_stderr"; then
-      cat "$tmp_stderr" >&2
-      if [[ -s "$tmp_stdout" ]]; then
-        cat "$tmp_stdout"
-      fi
-      exit 1
+    if printf '%s' "$prompt_text" | "${cmd[@]}" - >"$tmp_stdout" 2>"$tmp_stderr"; then
+      :
+    else
+      replay_quiet_failure "$?"
     fi
     cp "$tmp_stdout" "$JSON_FILE"
   fi
@@ -211,12 +228,10 @@ else
       exit 1
     fi
   else
-    if ! printf '%s' "$prompt_text" | "${cmd[@]}" - >"$tmp_stdout" 2>"$tmp_stderr"; then
-      cat "$tmp_stderr" >&2
-      if [[ -s "$tmp_stdout" ]]; then
-        cat "$tmp_stdout"
-      fi
-      exit 1
+    if printf '%s' "$prompt_text" | "${cmd[@]}" - >"$tmp_stdout" 2>"$tmp_stderr"; then
+      :
+    else
+      replay_quiet_failure "$?"
     fi
   fi
 fi
