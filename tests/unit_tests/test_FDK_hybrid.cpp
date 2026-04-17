@@ -188,8 +188,8 @@ TEST(FDKhybridAnalysisScaleStatesTest, ScalesLowAndHighFrequencyStates) {
             0);
   ASSERT_EQ(FDKhybridAnalysisScaleStates_for_test(&harness.filter, 1), 0);
 
-  EXPECT_NE(harness.lfMemory[0], static_cast<FIXP_DBL>(3));
-  EXPECT_NE(harness.hfMemory[0], static_cast<FIXP_DBL>(5));
+  EXPECT_EQ(harness.lfMemory[0], static_cast<FIXP_DBL>(3 << 1));
+  EXPECT_EQ(harness.hfMemory[0], static_cast<FIXP_DBL>(5 << 1));
 }
 
 TEST(FDKhybridAnalysisScaleStatesTest, SkipsHFScalingWithoutExtraBands) {
@@ -204,7 +204,7 @@ TEST(FDKhybridAnalysisScaleStatesTest, SkipsHFScalingWithoutExtraBands) {
             0);
   ASSERT_EQ(FDKhybridAnalysisScaleStates_for_test(&harness.filter, 1), 0);
 
-  EXPECT_NE(harness.lfMemory[0], static_cast<FIXP_DBL>(3));
+  EXPECT_EQ(harness.lfMemory[0], static_cast<FIXP_DBL>(3 << 1));
   EXPECT_EQ(harness.hfMemory[0], static_cast<FIXP_DBL>(5));
 }
 

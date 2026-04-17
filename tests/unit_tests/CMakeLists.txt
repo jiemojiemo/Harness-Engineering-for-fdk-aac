@@ -65,6 +65,7 @@ add_executable(fdk-aac_unit_tests
   test_sbr_ram.cpp
   test_sbr_misc.cpp
   test_sbr_dec.cpp
+  test_sbrdec_freq_sca.cpp
   test_sacenc_vectorfunctions.cpp
   test_sacenc_paramextract.cpp
   test_scale.cpp
