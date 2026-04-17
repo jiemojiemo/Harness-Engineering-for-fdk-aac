@@ -32,6 +32,7 @@ add_executable(fdk-aac_unit_tests
   test_channel.cpp
   test_chaosmeasure.cpp
   test_drcDec_reader.cpp
+  test_drcDec_selectionProcess.cpp
   test_drcDec_tools.cpp
   test_drcGainDec_init.cpp
   test_drcGainDec_preprocess.cpp
@@ -120,6 +121,7 @@ target_include_directories(fdk-aac_unit_tests
     ${CMAKE_SOURCE_DIR}/libAACenc/src
     ${CMAKE_SOURCE_DIR}/libArithCoding/include
     ${CMAKE_SOURCE_DIR}/libDRCdec/include
+    ${CMAKE_SOURCE_DIR}/libDRCdec/src
     ${CMAKE_SOURCE_DIR}/libSACdec/include
     ${CMAKE_SOURCE_DIR}/libSACdec/src
     ${CMAKE_SOURCE_DIR}/libSACenc/include
