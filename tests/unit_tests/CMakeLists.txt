@@ -21,6 +21,7 @@ add_executable(fdk-aac_unit_tests
   test_aacdec_hcr.cpp
   test_aacdec_hcr_bit.cpp
   test_aacdec_pns.cpp
+  test_aacdec_tns.cpp
   test_abs.cpp
   test_autocorr2nd.cpp
   test_band_nrg.cpp
