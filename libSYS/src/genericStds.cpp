@@ -128,6 +128,13 @@ amm-info@iis.fraunhofer.de
 #include <string.h>
 #include <stdarg.h>
 
+static void *alignPtrWithRequestedAlignment(void *addr, UINT alignment) {
+  const UINT effectiveAlignment = alignment > 0 ? alignment : ALIGNMENT_DEFAULT;
+  const size_t mask = static_cast<size_t>(effectiveAlignment - 1);
+  return (void *)((unsigned char *)addr +
+                  ((effectiveAlignment - ((size_t)addr & mask)) & mask));
+}
+
 /***************************************************************
  * memory allocation monitoring variables
  ***************************************************************/
@@ -213,8 +220,10 @@ void *FDKaalloc(const UINT size, const UINT alignment) {
                           (UINT)sizeof(void *)); /* Malloc and clear memory. */
 
   if (addr != NULL) {
-    result = ALIGN_PTR((unsigned char *)addr +
-                       sizeof(void *)); /* Get aligned memory base address. */
+    result = alignPtrWithRequestedAlignment(
+        (unsigned char *)addr +
+            sizeof(void *), /* Get aligned memory base address. */
+        alignment);
     *(((void **)result) - 1) = addr;    /* Save malloc'ed memory pointer.   */
     C_ALLOC_ALIGNED_REGISTER(result, size);
   }
@@ -250,8 +259,10 @@ void *FDKaalloc_L(const UINT size, const UINT alignment, MEMORY_SECTION s) {
                      s); /* Malloc and clear memory.         */
 
   if (addr != NULL) {
-    result = ALIGN_PTR((unsigned char *)addr +
-                       sizeof(void *)); /* Get aligned memory base address. */
+    result = alignPtrWithRequestedAlignment(
+        (unsigned char *)addr +
+            sizeof(void *), /* Get aligned memory base address. */
+        alignment);
     *(((void **)result) - 1) = addr;    /* Save malloc'ed memory pointer.   */
     C_ALLOC_ALIGNED_REGISTER(result, size);
   }

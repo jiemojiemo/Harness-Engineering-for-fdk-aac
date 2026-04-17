@@ -4,8 +4,6 @@
 #include <cstring>
 #include <string>
 
-#include <unistd.h>
-
 #include <gtest/gtest.h>
 
 #include "genericStds.h"
@@ -13,18 +11,14 @@
 namespace {
 
 std::string MakeTempPath(const char* suffix) {
-  char path[] = "/tmp/fdk-aac-genericStds-XXXXXX";
-  const int fd = mkstemp(path);
-  EXPECT_NE(fd, -1);
-  if (fd != -1) {
-    close(fd);
+  std::string result = testing::TempDir();
+  if (!result.empty() && result.back() != '/') {
+    result += '/';
   }
-
-  std::string result = path;
+  result += "fdk-aac-genericStds-";
+  result += ::testing::UnitTest::GetInstance()->current_test_info()->name();
   result += "-";
   result += suffix;
-
-  std::remove(path);
   return result;
 }
 
@@ -42,14 +36,14 @@ class TempFilePath {
 
 }  // namespace
 
-TEST(GenericStdsTest, AlignedAllocatorsReturnDefaultAlignedPointers) {
+TEST(GenericStdsTest, AlignedAllocatorsRespectRequestedAlignment) {
   void* aligned = FDKaalloc(32, 16);
   void* alignedL = FDKaalloc_L(32, 16, SECT_DATA_L1);
 
   ASSERT_NE(aligned, nullptr);
   ASSERT_NE(alignedL, nullptr);
-  EXPECT_EQ(reinterpret_cast<uintptr_t>(aligned) % ALIGNMENT_DEFAULT, 0u);
-  EXPECT_EQ(reinterpret_cast<uintptr_t>(alignedL) % ALIGNMENT_DEFAULT, 0u);
+  EXPECT_EQ(reinterpret_cast<uintptr_t>(aligned) % 16u, 0u);
+  EXPECT_EQ(reinterpret_cast<uintptr_t>(alignedL) % 16u, 0u);
 
   FDKafree(aligned);
   FDKafree_L(alignedL);
