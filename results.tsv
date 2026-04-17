@@ -4,3 +4,4 @@ commit	file	status	file_cov	cov	description
 d1f592c	libSBRenc/src/code_env.cpp	continue	0.00%	14.75%	baseline
 d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and envelope coding branches
 5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
+252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
