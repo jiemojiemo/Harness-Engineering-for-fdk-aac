@@ -119,3 +119,4 @@ a666a86	libAACenc/src/sf_estim.cpp	continue	11.52%	8.49%	covered form factor out
 f2a959e	libSBRdec/src/lpp_tran.cpp	continue	17.74%	9.46%	covered inverse filtering level mapping, bandwidth smoothing, and LPP transposer create/reset configuration paths
 12177cb	libAACdec/src/usacdec_lpc.cpp	continue	31.42%	9.75%	covered AVQ decode outcomes, LPC concealment, gain decoding, weighting, and LSP conversion basics
 05b7e85	libSBRdec/src/sbr_dec.cpp	continue	10.96%	9.85%	covered harmonic spectrum patch copying and zero-initialized SBR decoder cleanup
+0d35d5a	libAACdec/src/aacdec_hcr.cpp	continue	11.03%	9.94%	covered HCR side-info length bounds, branch selection, error flags, and invalid-line muting
