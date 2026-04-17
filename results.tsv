@@ -5,7 +5,8 @@ d1f592c	libSBRenc/src/code_env.cpp	continue	0.00%	14.75%	baseline
 d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and envelope coding branches
 420f3be	libAACdec/src/aacdec_tns.cpp	done	90.62%	16.34%	cover TNS flag parsing, USAC presence handling, and apply branches
 0b7f13a	libSACdec/src/sac_tsd.cpp	done	93.33%	16.51%	cover TSD combinatorial decoding, helper math, and transient apply paths
-PENDING	libSACdec/src/sac_stp.cpp	continue	34.09%	16.60%	cover signal combiner helpers, init/destroy paths, and unsupported tree-config handling
+0653f37	libSACdec/src/sac_stp.cpp	continue	34.09%	16.60%	cover signal combiner helpers, init/destroy paths, and unsupported tree-config handling
+PENDING	libSBRdec/src/HFgen_preFlat.cpp	done	95.83%	16.82%	cover polynomial fit helpers and gain-vector flattening for silent and shaped inputs
 5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
 252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
 394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
