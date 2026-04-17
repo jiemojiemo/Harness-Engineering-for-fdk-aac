@@ -74,6 +74,7 @@ add_executable(fdk-aac_unit_tests
   test_tpdec_adif.cpp
   test_tp_data.cpp
   test_tpdec_drm.cpp
+  test_tpenc_latm.cpp
   test_tpenc_adts.cpp
   test_tpenc_adif.cpp
   test_usacdec_lpc.cpp
