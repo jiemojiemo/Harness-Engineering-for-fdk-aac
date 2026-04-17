@@ -121,3 +121,4 @@ f2a959e	libSBRdec/src/lpp_tran.cpp	continue	17.74%	9.46%	covered inverse filteri
 05b7e85	libSBRdec/src/sbr_dec.cpp	continue	10.96%	9.85%	covered harmonic spectrum patch copying and zero-initialized SBR decoder cleanup
 0d35d5a	libAACdec/src/aacdec_hcr.cpp	continue	11.03%	9.94%	covered HCR side-info length bounds, branch selection, error flags, and invalid-line muting
 afdd1c1	libSBRdec/src/hbe.cpp	continue	34.29%	10.29%	covered HBE transposer allocation, reinit crossover tables, root helpers, and accessors
+7b706bd	libFDK/src/FDK_decorrelate.cpp	continue	59.13%	10.75%	covered open/init/apply helper paths for decorrelator

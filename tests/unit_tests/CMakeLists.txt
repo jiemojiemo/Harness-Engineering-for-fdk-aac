@@ -32,6 +32,7 @@ add_executable(fdk-aac_unit_tests
   test_env_bit.cpp
   test_fixminmax.cpp
   test_fram_gen.cpp
+  test_FDK_decorrelate.cpp
   test_grp_data.cpp
   test_hbe.cpp
   test_huff_dec.cpp
