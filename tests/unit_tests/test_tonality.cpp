@@ -46,6 +46,5 @@ TEST(FDKaacEncCalculateFullTonalityTest, LimitsNonSilentHighRatioBandsToZeroTona
 
   EXPECT_EQ(tonality[0], (FIXP_SGL)0);
   EXPECT_EQ(tonality[1], (FIXP_SGL)0);
-  EXPECT_GE(tonality[2], (FIXP_SGL)0);
-  EXPECT_LE(tonality[2], (FIXP_SGL)MAXVAL_SGL);
+  EXPECT_EQ(tonality[2], (FIXP_SGL)18039);
 }

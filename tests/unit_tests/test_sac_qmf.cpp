@@ -58,10 +58,18 @@ TEST(CalculateSpaceAnalysisQmfTest, ProducesOutputForImpulseInput) {
   ASSERT_EQ(qmfInitAnalysisFilterBank(&analysisQmf, states.data(), 1, 0,
                                       kQmfBands, kQmfBands, QMF_FLAG_CLDFB),
             0);
-  timeSig[0] = 1;
+  timeSig[0] = 32767;
 
   const SACDEC_ERROR error = CalculateSpaceAnalysisQmf(
       &analysisQmf, timeSig.data(), real.data(), imag.data());
 
   EXPECT_EQ(error, MPS_OK);
+  EXPECT_EQ(real[0], (FIXP_DBL)88);
+  EXPECT_EQ(real[1], (FIXP_DBL)-86);
+  EXPECT_EQ(real[2], (FIXP_DBL)-96);
+  EXPECT_EQ(real[3], (FIXP_DBL)78);
+  EXPECT_EQ(imag[0], (FIXP_DBL)88);
+  EXPECT_EQ(imag[1], (FIXP_DBL)94);
+  EXPECT_EQ(imag[2], (FIXP_DBL)-84);
+  EXPECT_EQ(imag[3], (FIXP_DBL)-98);
 }

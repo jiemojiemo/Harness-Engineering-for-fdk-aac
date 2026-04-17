@@ -27,7 +27,7 @@ TEST(GetScaleFromValueTest, ReturnsZeroForZeroValue) {
 TEST(GetScaleFromValueTest, ReturnsScaleForNonZeroValue) {
   const int scale = GetScaleFromValue(FL2FXCONST_DBL(0.5), 0);
 
-  EXPECT_NE(scale, 0);
+  EXPECT_EQ(scale, -5);
 }
 
 TEST(CBlockDecodeHuffmanWordTest, DecodesLeafFromRootTable) {
