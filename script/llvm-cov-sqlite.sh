@@ -219,6 +219,8 @@ try:
         path, absolute_path = normalize_path(entry.get("filename", ""), root_dir)
         summary = entry.get("summary", {})
         branches = metric_values(summary, "branches")
+        if branches[0] == 0:
+            continue
         existing_status, descroption = existing_annotations.get(path, ("", ""))
         status = resolve_status(existing_status, branches[3])
         functions = metric_values(summary, "functions")

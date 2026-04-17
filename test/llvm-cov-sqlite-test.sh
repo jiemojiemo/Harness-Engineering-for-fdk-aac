@@ -58,6 +58,17 @@ cat > "$EXPORT_JSON" <<JSON
             "mcdc": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
             "regions": {"count": 50, "covered": 42, "notcovered": 8, "percent": 84.0}
           }
+        },
+        {
+          "filename": "$ROOT_DIR/libSYS/src/genericStds.cpp",
+          "summary": {
+            "branches": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
+            "functions": {"count": 2, "covered": 1, "percent": 50.0},
+            "instantiations": {"count": 2, "covered": 1, "percent": 50.0},
+            "lines": {"count": 12, "covered": 6, "percent": 50.0},
+            "mcdc": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
+            "regions": {"count": 8, "covered": 4, "notcovered": 4, "percent": 50.0}
+          }
         }
       ],
       "totals": {
@@ -135,6 +146,11 @@ assert totals == (220, 106, 48.181818, 22), totals
 metadata = dict(conn.execute("SELECT key, value FROM coverage_metadata"))
 assert metadata["db_schema_version"] == "2", metadata
 assert metadata["file_count"] == "3", metadata
+
+filtered = conn.execute(
+    "SELECT COUNT(*) FROM file_coverage WHERE path = 'libSYS/src/genericStds.cpp'"
+).fetchone()[0]
+assert filtered == 0, filtered
 PY
 
 printf 'ok\n'
