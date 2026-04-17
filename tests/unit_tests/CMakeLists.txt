@@ -42,6 +42,7 @@ add_executable(fdk-aac_unit_tests
   test_drcGainDec_preprocess.cpp
   test_env_calc.cpp
   test_env_extr.cpp
+  test_env_est.cpp
   test_env_bit.cpp
   test_fixminmax.cpp
   test_fram_gen.cpp
