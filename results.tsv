@@ -141,3 +141,4 @@ eee9c07	libAACdec/src/usacdec_fac.cpp	continue	6.58%	12.20%	covered FAC memory s
 7a91f1f	libSBRenc/src/sbrenc_freq_sca.cpp	skip	0.0%	12.45%	SBR encoder frequency scaling currently has no actionable unit-test entrypoint without encoder integration
 d07dcdd	libArithCoding/src/ac_arith_coder.cpp	continue	12.14%	12.46%	covered arithmetic decoder argument validation, reset, missing-context rejection, and length-transition API paths
 $(git rev-parse --short HEAD)	libSBRdec/src/sbrdec_drc.cpp	skip	0.0%	12.46%	requires full SBR decoder context, needs integration test
+$(git rev-parse --short HEAD)	libAACenc/src/channel_map.cpp	skip	0.0%	12.46%	encoder channel mapping, requires full encoder context
