@@ -6,3 +6,4 @@ d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and
 5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
 252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
 394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
+a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise detection, init/reset error handling, and estimate branches
