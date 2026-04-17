@@ -56,6 +56,7 @@ add_executable(fdk-aac_unit_tests
   test_scale.cpp
   test_scale_arm.cpp
   test_scramble.cpp
+  test_sf_estim.cpp
   test_spreading.cpp
   test_syslib_channelMapDescr.cpp
   test_tonality.cpp
