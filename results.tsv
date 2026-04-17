@@ -27,3 +27,5 @@ bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	co
 bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	continue	68.33%	20.63%	cover gain decoder lifecycle, config wrappers, preprocess, conceal, channel gains, and support guards
 99d7c09174fe4c92ddad39f988d963092d2c0d44	libAACdec/src/aacdecoder.cpp	continue	1.81%	20.63%	baseline
 99d7c09174fe4c92ddad39f988d963092d2c0d44	libAACdec/src/aacdecoder.cpp	continue	6.01%	20.82%	cover ancillary helpers, core/public open-close, qmf sync, cfg change, and init guard branches
+045619fa711c17fc716db0850057c1cad173d790	libAACenc/src/aacenc_tns.cpp	continue	2.00%	20.82%	baseline
+045619fa711c17fc716db0850057c1cad173d790	libAACenc/src/aacenc_tns.cpp	continue	38.40%	21.10%	cover bandwidth rounding, init config branches, tns sync, and encode guards
