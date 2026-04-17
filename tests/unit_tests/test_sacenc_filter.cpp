@@ -35,6 +35,13 @@ TEST(SacencFilterTest, InitComputesStateForPositiveSampleRate) {
   EXPECT_EQ(fdk_sacenc_initDCFilter(filter.get(), 48000), SACENC_OK);
 }
 
+TEST(SacencFilterTest, InitHandlesVerySmallSampleRate) {
+  DcFilterHandle filter;
+
+  ASSERT_NE(filter.get(), nullptr);
+  EXPECT_EQ(fdk_sacenc_initDCFilter(filter.get(), 1), SACENC_OK);
+}
+
 TEST(SacencFilterTest, DestroyAcceptsNullAndClearsAllocatedHandle) {
   HANDLE_DC_FILTER filter = nullptr;
 
@@ -94,4 +101,17 @@ TEST(SacencFilterTest, ApplyEmitsFiniteResponseForStepSignal) {
   EXPECT_NE(output[1], 0);
   EXPECT_NE(output[2], output[1]);
   EXPECT_NE(output[3], 0);
+}
+
+TEST(SacencFilterTest, ApplyHandlesSingleSampleWithoutEnteringLoop) {
+  DcFilterHandle filter;
+  const std::array<INT_PCM, 1> input = {512};
+  std::array<INT_PCM, 1> output = {};
+
+  ASSERT_EQ(fdk_sacenc_initDCFilter(filter.get(), 48000), SACENC_OK);
+  ASSERT_EQ(fdk_sacenc_applyDCFilter(filter.get(), input.data(), output.data(),
+                                     static_cast<INT>(input.size())),
+            SACENC_OK);
+
+  EXPECT_NE(output[0], 0);
 }
