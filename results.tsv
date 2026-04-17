@@ -3,7 +3,8 @@ commit	file	status	file_cov	cov	description
 571d066	libSACdec/src/sac_reshapeBBEnv.cpp	continue	72.12%	14.75%	cover init and reshape branches
 d1f592c	libSBRenc/src/code_env.cpp	continue	0.00%	14.75%	baseline
 d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and envelope coding branches
-42e2658	libAACdec/src/aacdec_tns.cpp	done	90.62%	16.34%	cover TNS flag parsing, USAC presence handling, and apply branches
+420f3be	libAACdec/src/aacdec_tns.cpp	done	90.62%	16.34%	cover TNS flag parsing, USAC presence handling, and apply branches
+420f3be	libSACdec/src/sac_tsd.cpp	done	93.33%	16.51%	cover TSD combinatorial decoding, helper math, and transient apply paths
 5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
 252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
 394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
