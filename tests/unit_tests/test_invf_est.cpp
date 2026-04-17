@@ -16,6 +16,15 @@ TEST(InvfFindRegionTest, ReturnsFirstMiddleAndLastRegions) {
   EXPECT_EQ(findRegion(FL2FXCONST_DBL(0.35f), borders, 3), 3);
 }
 
+TEST(InvfFindRegionTest, PlacesExactBorderValuesInFollowingRegion) {
+  const FIXP_DBL borders[] = {FL2FXCONST_DBL(0.1f), FL2FXCONST_DBL(0.2f),
+                              FL2FXCONST_DBL(0.3f)};
+
+  EXPECT_EQ(findRegion(FL2FXCONST_DBL(0.1f), borders, 3), 1);
+  EXPECT_EQ(findRegion(FL2FXCONST_DBL(0.2f), borders, 3), 2);
+  EXPECT_EQ(findRegion(FL2FXCONST_DBL(0.3f), borders, 3), 3);
+}
+
 TEST(InvfDecisionAlgorithmTest, UsesTransientTableAndCompensatesLowEnergy) {
   DETECTOR_VALUES values = {};
   INT prevRegionSbr = 0;
@@ -51,6 +60,27 @@ TEST(InvfDecisionAlgorithmTest, UsesNonTransientTableAndHysteresisNeighbors) {
   EXPECT_LE(result, INVF_HIGH_LEVEL);
   EXPECT_GE(prevRegionSbr, 0);
   EXPECT_GE(prevRegionOrig, 0);
+}
+
+TEST(InvfDecisionAlgorithmTest, SkipsPreviousRegionHysteresisAtZeroRegion) {
+  DETECTOR_VALUES values = {};
+  INT prevRegionSbr = 0;
+  INT prevRegionOrig = 0;
+
+  values.origQuotaMeanFilt = FL2FXCONST_DBL(0.001f);
+  values.sbrQuotaMeanFilt = FL2FXCONST_DBL(0.001f);
+  values.avgNrg = FL2FXCONST_DBL(8.0f);
+
+  const INVF_MODE result =
+      decisionAlgorithm(&detectorParamsAAC, &values, 0, &prevRegionSbr,
+                        &prevRegionOrig);
+
+  EXPECT_GE(result, INVF_OFF);
+  EXPECT_LE(result, INVF_HIGH_LEVEL);
+  EXPECT_GE(prevRegionSbr, 0);
+  EXPECT_LE(prevRegionSbr, detectorParamsAAC.numRegionsSbr);
+  EXPECT_GE(prevRegionOrig, 0);
+  EXPECT_LE(prevRegionOrig, detectorParamsAAC.numRegionsOrig);
 }
 
 TEST(InvfInitDetectorTest, InitializesBandsAndSelectsSpeechParameters) {
