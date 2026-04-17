@@ -18,4 +18,6 @@ a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise d
 90059f9	libDRCdec/src/drcDec_selectionProcess.cpp	continue	9.67%	17.98%	cover lifecycle, codec mode, and parameter validation branches
 ea2e9d8	libAACenc/src/metadata_compressor.cpp	continue	55.25%	18.66%	cover lifecycle, channel mapping, profile selection, and calc branches
 fa985e5	libSACdec/src/sac_bitdec.cpp	continue	26.01%	19.15%	cover default config, header decode, frame decode, and bs frame lifecycle
-PENDING	libSBRenc/src/ps_encode.cpp	continue	71.55%	19.71%	cover lifecycle, init modes, and repeated encode header/no-header branches
+c550d6b	libSBRenc/src/ps_encode.cpp	continue	71.55%	19.71%	cover lifecycle, init modes, and repeated encode header/no-header branches
+c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	1.30%	19.71%	baseline
+c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	15.15%	19.97%	cover public threshold-adjustment entry points

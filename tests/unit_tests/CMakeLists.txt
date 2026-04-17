@@ -5,6 +5,7 @@ add_executable(fdk-aac_unit_tests
   test_code_env.cpp
   test_bandwidth.cpp
   test_ac_arith_coder.cpp
+  test_adj_thr.cpp
   test_bitenc.cpp
   test_FDK_audio.cpp
   test_FDK_bitbuffer.cpp
