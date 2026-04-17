@@ -130,3 +130,10 @@ afdd1c1	libSBRdec/src/hbe.cpp	continue	34.29%	10.29%	covered HBE transposer allo
 693fa3a	libMpegTPDec/src/tpdec_latm.cpp	continue	18.57%	11.25%	covered LATM helper reads, payload length checks, and early parse exits
 ca0ea4b	libAACdec/src/rvlcconceal.cpp	continue	85.58%	11.79%	covered bidirectional, previous-frame, statistical, and predictive RVLC concealment branches
 $(git rev-parse --short HEAD)	libSBRdec/src/sbrdec_freq_sca.cpp	skip	0.0%	12.17%	tests compile but no actual coverage - needs real SBR decoder integration
+$(git rev-parse --short HEAD)	libSACdec/src/sac_process.cpp	skip	0.0%	12.17%	SAC decoder - requires MPEG Surround integration
+$(git rev-parse --short HEAD)	libSBRenc/src/tran_det.cpp	skip	0.0%	12.17%	SBR encoder - requires encoder integration
+$(git rev-parse --short HEAD)	libAACenc/src/bit_cnt.cpp	skip	0.0%	12.17%	AAC encoder - requires encoder integration
+$(git rev-parse --short HEAD)	libAACdec/src/aacdec_hcrs.cpp	skip	0.0%	12.17%	AAC decoder HCRS - requires decoder integration
+$(git rev-parse --short HEAD)	libSBRenc/src/bit_sbr.cpp	skip	0.0%	12.17%	SBR encoder - requires encoder integration
+$(git rev-parse --short HEAD)	libAACdec/src/usacdec_acelp.cpp	skip	0.0%	12.17%	USAC decoder ACELP - requires decoder integration
+eee9c07	libAACdec/src/usacdec_fac.cpp	continue	6.58%	12.20%	covered FAC memory slot selection and gain application branches
