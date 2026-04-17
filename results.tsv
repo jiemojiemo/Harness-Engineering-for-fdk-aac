@@ -143,3 +143,4 @@ d07dcdd	libArithCoding/src/ac_arith_coder.cpp	continue	12.14%	12.46%	covered ari
 $(git rev-parse --short HEAD)	libSBRdec/src/sbrdec_drc.cpp	skip	0.0%	12.46%	requires full SBR decoder context, needs integration test
 $(git rev-parse --short HEAD)	libAACenc/src/channel_map.cpp	skip	0.0%	12.46%	encoder channel mapping, requires full encoder context
 $(git rev-parse --short HEAD)	libSBRdec/src/env_dec.cpp	skip	0.0%	12.46%	SBR envelope decoder, requires full SBR decoder context
+$(git rev-parse --short HEAD)	libAACenc/src/intensity.cpp	skip	0.0%	12.46%	encoder intensity stereo coding, requires full encoder context
