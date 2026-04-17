@@ -38,6 +38,7 @@ add_executable(fdk-aac_unit_tests
   test_scramble.cpp
   test_spreading.cpp
   test_tonality.cpp
+  test_transcendent.cpp
   test_tpdec_adif.cpp
   test_tpdec_drm.cpp
   test_tpenc_adts.cpp
