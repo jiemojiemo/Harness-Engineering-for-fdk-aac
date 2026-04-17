@@ -1,3 +1,5 @@
+#include <array>
+
 #include <gtest/gtest.h>
 
 #include "tonality.h"
@@ -47,4 +49,33 @@ TEST(FDKaacEncCalculateFullTonalityTest, LimitsNonSilentHighRatioBandsToZeroTona
   EXPECT_EQ(tonality[0], (FIXP_SGL)0);
   EXPECT_EQ(tonality[1], (FIXP_SGL)0);
   EXPECT_EQ(tonality[2], (FIXP_SGL)18039);
+}
+
+TEST(FDKaacEncCalculateFullTonalityTest, SkipsTrailingSmoothingForOddLineCounts) {
+  std::array<FIXP_DBL, 32> spectrum{};
+  spectrum.fill(FL2FXCONST_DBL(0.25f));
+  INT maxScale[1] = {0};
+  FIXP_DBL energy[1] = {FL2FXCONST_DBL(0.0f)};
+  FIXP_SGL tonality[1] = {};
+  INT offsets[2] = {0, 9};
+
+  FDKaacEnc_CalculateFullTonality(spectrum.data(), maxScale, energy, tonality,
+                                  1, offsets, 1);
+
+  EXPECT_EQ(tonality[0], (FIXP_SGL)610);
+}
+
+TEST(FDKaacEncCalculateFullTonalityTest,
+     MarksNonSilentBandsAsMaximumTonalityBelowChaosThreshold) {
+  std::array<FIXP_DBL, 32> spectrum{};
+  spectrum.fill(FL2FXCONST_DBL(0.25f));
+  INT maxScale[1] = {0};
+  FIXP_DBL energy[1] = {FL2FXCONST_DBL(0.25f)};
+  FIXP_SGL tonality[1] = {};
+  INT offsets[2] = {0, 9};
+
+  FDKaacEnc_CalculateFullTonality(spectrum.data(), maxScale, energy, tonality,
+                                  1, offsets, 1);
+
+  EXPECT_EQ(tonality[0], (FIXP_SGL)MAXVAL_SGL);
 }
