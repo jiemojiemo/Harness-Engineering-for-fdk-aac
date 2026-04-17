@@ -99,6 +99,12 @@ def normalize_path(filename, root_dir):
         return str(absolute_path), str(absolute_path)
 
 
+def resolve_status(existing_status, branches_percent):
+    if branches_percent >= 90.0:
+        return "done"
+    return existing_status
+
+
 def load_existing_annotations(conn):
     table_exists = conn.execute(
         """
@@ -211,9 +217,10 @@ try:
     file_rows = []
     for entry in files:
         path, absolute_path = normalize_path(entry.get("filename", ""), root_dir)
-        status, descroption = existing_annotations.get(path, ("", ""))
         summary = entry.get("summary", {})
         branches = metric_values(summary, "branches")
+        existing_status, descroption = existing_annotations.get(path, ("", ""))
+        status = resolve_status(existing_status, branches[3])
         functions = metric_values(summary, "functions")
         instantiations = metric_values(summary, "instantiations")
         lines = metric_values(summary, "lines")

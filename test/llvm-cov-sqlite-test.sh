@@ -47,15 +47,26 @@ cat > "$EXPORT_JSON" <<JSON
             "mcdc": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
             "regions": {"count": 40, "covered": 8, "notcovered": 32, "percent": 20.0}
           }
+        },
+        {
+          "filename": "$ROOT_DIR/libFDK/src/FDK_tools_rom.cpp",
+          "summary": {
+            "branches": {"count": 10, "covered": 9, "notcovered": 1, "percent": 90.0},
+            "functions": {"count": 6, "covered": 5, "percent": 83.333333},
+            "instantiations": {"count": 6, "covered": 5, "percent": 83.333333},
+            "lines": {"count": 70, "covered": 56, "percent": 80.0},
+            "mcdc": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
+            "regions": {"count": 50, "covered": 42, "notcovered": 8, "percent": 84.0}
+          }
         }
       ],
       "totals": {
-        "branches": {"count": 28, "covered": 7, "notcovered": 21, "percent": 25.0},
-        "functions": {"count": 14, "covered": 4, "percent": 28.571429},
-        "instantiations": {"count": 15, "covered": 5, "percent": 33.333333},
-        "lines": {"count": 150, "covered": 50, "percent": 33.333333},
+        "branches": {"count": 38, "covered": 16, "notcovered": 22, "percent": 42.105263},
+        "functions": {"count": 20, "covered": 9, "percent": 45.0},
+        "instantiations": {"count": 21, "covered": 10, "percent": 47.619048},
+        "lines": {"count": 220, "covered": 106, "percent": 48.181818},
         "mcdc": {"count": 0, "covered": 0, "notcovered": 0, "percent": 0.0},
-        "regions": {"count": 120, "covered": 28, "notcovered": 92, "percent": 23.333333}
+        "regions": {"count": 170, "covered": 70, "notcovered": 100, "percent": 41.176471}
       }
     }
   ]
@@ -112,17 +123,18 @@ assert rows == [
         40.0,
     ),
     ("libAACenc/src/aacenc.cpp", "", "", 50, 10, 20.0),
+    ("libFDK/src/FDK_tools_rom.cpp", "done", "", 70, 56, 80.0),
 ], rows
 
 totals = conn.execute(
     "SELECT lines_count, lines_covered, lines_percent, branches_notcovered "
     "FROM coverage_totals"
 ).fetchone()
-assert totals == (150, 50, 33.333333, 21), totals
+assert totals == (220, 106, 48.181818, 22), totals
 
 metadata = dict(conn.execute("SELECT key, value FROM coverage_metadata"))
 assert metadata["db_schema_version"] == "2", metadata
-assert metadata["file_count"] == "2", metadata
+assert metadata["file_count"] == "3", metadata
 PY
 
 printf 'ok\n'
