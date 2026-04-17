@@ -123,3 +123,4 @@ f2a959e	libSBRdec/src/lpp_tran.cpp	continue	17.74%	9.46%	covered inverse filteri
 afdd1c1	libSBRdec/src/hbe.cpp	continue	34.29%	10.29%	covered HBE transposer allocation, reinit crossover tables, root helpers, and accessors
 7b706bd	libFDK/src/FDK_decorrelate.cpp	continue	59.13%	10.75%	covered open/init/apply helper paths for decorrelator
 9596ebe	libMpegTPEnc/src/tpenc_latm.cpp	continue	14.88%	10.86%	covered LATM header counters, subframe bits, and payload bookkeeping
+262b7c8	libDRCdec/src/drcGainDec_preprocess.cpp	continue	39.35%	11.13%	covered DRC gain preprocess helper branches
