@@ -43,6 +43,7 @@ add_executable(fdk-aac_unit_tests
   test_pcm_utils.cpp
   test_quantize.cpp
   test_resampler.cpp
+  test_rvlc.cpp
   test_rvlcbit.cpp
   test_sac_qmf.cpp
   test_sacenc_delay.cpp
