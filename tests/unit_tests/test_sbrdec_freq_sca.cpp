@@ -9,6 +9,13 @@ protected:
   UCHAR v_k_master[MAX_FREQ_COEFFS + 1];
   UCHAR numMaster;
 
+  void ExpectStrictlyIncreasingMasterBands() {
+    ASSERT_GT(numMaster, 1);
+    for (int i = 1; i <= numMaster; ++i) {
+      EXPECT_LT(v_k_master[i - 1], v_k_master[i]) << "index=" << i;
+    }
+  }
+
   void SetUp() override {
     FDKmemclear(&headerData, sizeof(headerData));
     FDKmemclear(v_k_master, sizeof(v_k_master));
@@ -27,7 +34,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_LinearMode_AlterScale0) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 19);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_LinearMode_AlterScale1) {
@@ -40,7 +50,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_LinearMode_AlterScale1) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 20);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale1) {
@@ -53,7 +66,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale1) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 9);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale2) {
@@ -66,7 +82,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale2) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 12);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale3) {
@@ -79,7 +98,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_BarkMode_FreqScale3) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 13);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_VariousSampleRates) {
@@ -95,7 +117,8 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_VariousSampleRates) {
     SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, fs, &headerData, 0);
 
     EXPECT_EQ(err, SBRDEC_OK) << "Failed for sample rate: " << fs;
-    EXPECT_GT(numMaster, 0) << "No master bands for sample rate: " << fs;
+    EXPECT_GT(numMaster, 1) << "No master bands for sample rate: " << fs;
+    EXPECT_LT(v_k_master[0], v_k_master[numMaster]) << "sample rate: " << fs;
   }
 }
 
@@ -109,7 +132,9 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_StopFreq14) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 12);
+  EXPECT_EQ(v_k_master[numMaster], 64);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_StopFreq15) {
@@ -122,7 +147,9 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_StopFreq15) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, 0);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 15);
+  EXPECT_EQ(v_k_master[numMaster], 64);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_QuadRate) {
@@ -135,7 +162,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_QuadRate) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 96000, &headerData, SBRDEC_QUAD_RATE);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 6);
+  EXPECT_EQ(v_k_master[0], 5);
+  EXPECT_EQ(v_k_master[numMaster], 24);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, UpdateFreqScale_USAC_Syntax) {
@@ -148,7 +178,10 @@ TEST_F(SbrFreqScaTest, UpdateFreqScale_USAC_Syntax) {
   SBR_ERROR err = sbrdecUpdateFreqScale(v_k_master, &numMaster, 48000, &headerData, SBRDEC_SYNTAX_USAC);
 
   EXPECT_EQ(err, SBRDEC_OK);
-  EXPECT_GT(numMaster, 0);
+  EXPECT_EQ(numMaster, 9);
+  EXPECT_EQ(v_k_master[0], 10);
+  EXPECT_EQ(v_k_master[numMaster], 48);
+  ExpectStrictlyIncreasingMasterBands();
 }
 
 TEST_F(SbrFreqScaTest, ResetFreqBandTables_Basic) {

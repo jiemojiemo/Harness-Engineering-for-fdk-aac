@@ -46,16 +46,18 @@ TEST(CFacApplyGainsTest, AppliesTcxAndSpectrumDeshapingForModZero) {
   const FIXP_DBL tcxGain = FL2FXCONST_DBL(0.5f);
 
   facData.fill(FL2FXCONST_DBL(0.25f));
-  alfdGains.fill(FL2FXCONST_DBL(0.5f));
+  for (size_t i = 0; i < alfdGains.size(); ++i) {
+    alfdGains[i] = FL2FXCONST_DBL((static_cast<float>(i) + 1.0f) / 16.0f);
+  }
 
   CFac_ApplyGains(facData.data(), 128, tcxGain, alfdGains.data(), 0);
 
-  const FIXP_DBL expected =
-      fMult(fMult(FL2FXCONST_DBL(0.25f), fMult(FL2FXCONST_DBL(0.5f), tcxGain)),
-            FL2FXCONST_DBL(0.5f))
-      << 1;
-  EXPECT_TRUE(std::all_of(facData.begin(), facData.begin() + 32,
-                          [expected](FIXP_DBL value) { return value == expected; }));
+  const FIXP_DBL facFactor = fMult(FL2FXCONST_DBL(0.5f), tcxGain);
+  for (int i = 0; i < 32; ++i) {
+    const FIXP_DBL expected =
+        fMult(fMult(FL2FXCONST_DBL(0.25f), facFactor), alfdGains[i >> 3]) << 1;
+    EXPECT_EQ(facData[i], expected) << "index=" << i;
+  }
 }
 
 TEST(CFacApplyGainsTest, SelectsDifferentAldfBandsForHigherModValues) {
@@ -69,9 +71,12 @@ TEST(CFacApplyGainsTest, SelectsDifferentAldfBandsForHigherModValues) {
 
   CFac_ApplyGains(facData.data(), 96, FL2FXCONST_DBL(1.0f), alfdGains.data(), 3);
 
-  EXPECT_LT(facData[0], facData[1]);
-  EXPECT_LT(facData[1], facData[2]);
-  EXPECT_LT(facData[7], facData[8]);
+  const FIXP_DBL facFactor = fMult((FIXP_DBL)0x16a09e66, FL2FXCONST_DBL(1.0f));
+  for (int i = 0; i < 24; ++i) {
+    const FIXP_DBL expected =
+        fMult(fMult(FL2FXCONST_DBL(0.25f), facFactor), alfdGains[i]) << 1;
+    EXPECT_EQ(facData[i], expected) << "index=" << i;
+  }
 }
 
 }  // namespace

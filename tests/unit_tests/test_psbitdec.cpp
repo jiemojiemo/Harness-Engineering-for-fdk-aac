@@ -4,7 +4,8 @@
 
 #include <gtest/gtest.h>
 
-#include "../../libSBRdec/src/psbitdec.cpp"
+#include "psbitdec.h"
+#include "psdec.h"
 
 namespace {
 
@@ -22,70 +23,6 @@ FDK_BITSTREAM MakeReader(
   FDKinitBitStream(&reader, buffer->data(), buffer->size(),
                    FDKgetValidBits(&writer), BS_READER);
   return reader;
-}
-
-TEST(PsBitdecLimitMinMaxTest, ClampsValuesOutsideConfiguredRange) {
-  EXPECT_EQ(limitMinMax(-5, -2, 3), -2);
-  EXPECT_EQ(limitMinMax(2, -2, 3), 2);
-  EXPECT_EQ(limitMinMax(8, -2, 3), 3);
-}
-
-TEST(PsBitdecDeltaDecodeArrayTest, DecodesFrequencyDeltasAndExpandsLowResolution) {
-  std::array<SCHAR, 8> indices = {2, 3, -9, 1, 0, 0, 0, 0};
-  std::array<SCHAR, 8> previous = {};
-
-  deltaDecodeArray(1, indices.data(), previous.data(), 0, 4, 2, -2, 2);
-
-  EXPECT_EQ(indices[0], 2);
-  EXPECT_EQ(indices[1], 2);
-  EXPECT_EQ(indices[2], 2);
-  EXPECT_EQ(indices[3], 2);
-  EXPECT_EQ(indices[4], -2);
-  EXPECT_EQ(indices[5], -2);
-  EXPECT_EQ(indices[6], -1);
-  EXPECT_EQ(indices[7], -1);
-}
-
-TEST(PsBitdecDeltaDecodeArrayTest, UsesPreviousFrameForTimeDeltas) {
-  std::array<SCHAR, 6> indices = {1, -5, 2, 0, 0, 0};
-  std::array<SCHAR, 6> previous = {-1, 7, 2, 0, 3, 0};
-
-  deltaDecodeArray(1, indices.data(), previous.data(), 1, 3, 2, 0, 4);
-
-  EXPECT_EQ(indices[0], 0);
-  EXPECT_EQ(indices[1], 0);
-  EXPECT_EQ(indices[2], 0);
-  EXPECT_EQ(indices[3], 0);
-  EXPECT_EQ(indices[4], 4);
-  EXPECT_EQ(indices[5], 4);
-}
-
-TEST(PsBitdecDeltaDecodeArrayTest, ClearsIndicesWhenParameterSetDisabled) {
-  std::array<SCHAR, 4> indices = {1, 2, 3, 4};
-  std::array<SCHAR, 4> previous = {4, 3, 2, 1};
-
-  deltaDecodeArray(0, indices.data(), previous.data(), 1, 4, 1, -7, 7);
-
-  EXPECT_EQ(indices[0], 0);
-  EXPECT_EQ(indices[1], 0);
-  EXPECT_EQ(indices[2], 0);
-  EXPECT_EQ(indices[3], 0);
-}
-
-TEST(PsBitdecMap34IndexTo20Test, MapsHighResolutionBinsIntoTwentyBands) {
-  std::array<SCHAR, NO_HI_RES_BINS> indices = {};
-  for (int i = 0; i < NO_HI_RES_BINS; ++i) {
-    indices[i] = static_cast<SCHAR>(i);
-  }
-
-  map34IndexTo20(indices.data(), NO_HI_RES_BINS);
-
-  EXPECT_EQ(indices[0], 0);
-  EXPECT_EQ(indices[1], 1);
-  EXPECT_EQ(indices[4], 6);
-  EXPECT_EQ(indices[10], 16);
-  EXPECT_EQ(indices[18], 29);
-  EXPECT_EQ(indices[19], 32);
 }
 
 TEST(PsBitdecReadPsDataTest, RejectsUnsupportedModesAndClearsPendingPayload) {
@@ -153,6 +90,8 @@ TEST(PsBitdecDecodePsTest, DerivesFixBordersAndKeepsPreviousParametersWhenNoEnvI
   EXPECT_EQ(bsData.freqResIcc, 2);
   EXPECT_EQ(bsData.aaIidIndex[0][0], decoder.specificTo.mpeg.aIidPrevFrameIndex[0]);
   EXPECT_EQ(bsData.aaIccIndex[0][0], decoder.specificTo.mpeg.aIccPrevFrameIndex[0]);
+  EXPECT_EQ(scratch.aaIidIndexMapped[0][0], (SCHAR)-9);
+  EXPECT_EQ(scratch.aaIccIndexMapped[0][0], (SCHAR)0);
   EXPECT_EQ(decoder.bPsDataAvail[0], ppt_none);
 }
 
@@ -181,6 +120,8 @@ TEST(PsBitdecDecodePsTest, ExtendsAndMonotonicallyClampsVariableBorders) {
   EXPECT_EQ(bsData.aEnvStartStop[2], 30);
   EXPECT_EQ(bsData.aEnvStartStop[3], 31);
   EXPECT_EQ(bsData.aEnvStartStop[4], 32);
+  EXPECT_EQ(scratch.aaIidIndexMapped[0][0], 0);
+  EXPECT_EQ(scratch.aaIccIndexMapped[0][0], 0);
 }
 
 }  // namespace
