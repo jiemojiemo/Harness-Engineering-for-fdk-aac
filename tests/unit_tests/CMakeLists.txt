@@ -3,6 +3,7 @@ include(GoogleTest)
 add_executable(fdk-aac_unit_tests
   fake_smoke_test.cpp
   test_FDK_audio.cpp
+  test_FDK_bitbuffer.cpp
   test_FDK_bitstream.cpp
   test_FDK_crc.cpp
   test_FDK_core.cpp
