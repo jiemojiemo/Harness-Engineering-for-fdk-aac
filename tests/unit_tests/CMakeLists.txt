@@ -33,6 +33,7 @@ add_executable(fdk-aac_unit_tests
   test_channel.cpp
   test_chaosmeasure.cpp
   test_drcDec_reader.cpp
+  test_drcDec_gainDecoder.cpp
   test_drcDec_selectionProcess.cpp
   test_drcDec_tools.cpp
   test_drcGainDec_init.cpp

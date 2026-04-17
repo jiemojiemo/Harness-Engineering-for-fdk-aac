@@ -23,3 +23,5 @@ c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	1.30
 c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	15.15%	19.97%	cover public threshold-adjustment entry points
 850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	1.33%	19.97%	baseline
 850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	24.00%	20.38%	cover decoder lifecycle, qmf config, parse guards, parameter setters, and delay state
+bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	continue	1.67%	20.38%	baseline
+bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	continue	68.33%	20.63%	cover gain decoder lifecycle, config wrappers, preprocess, conceal, channel gains, and support guards
