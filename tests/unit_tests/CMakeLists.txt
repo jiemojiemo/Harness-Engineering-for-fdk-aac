@@ -24,6 +24,7 @@ add_executable(fdk-aac_unit_tests
   test_abs.cpp
   test_autocorr2nd.cpp
   test_band_nrg.cpp
+  test_block_switch.cpp
   test_block.cpp
   test_clz_arm.cpp
   test_channelinfo.cpp
@@ -84,6 +85,7 @@ add_executable(fdk-aac_unit_tests
   test_transcendent.cpp
   test_transform.cpp
   test_tpdec_adif.cpp
+  test_tpdec_adts.cpp
   test_tp_data.cpp
   test_tpdec_drm.cpp
   test_tpdec_latm.cpp
