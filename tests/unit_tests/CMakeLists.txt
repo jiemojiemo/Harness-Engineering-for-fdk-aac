@@ -28,6 +28,7 @@ add_executable(fdk-aac_unit_tests
   test_grp_data.cpp
   test_huff_dec.cpp
   test_interface.cpp
+  test_invf_est.cpp
   test_ldfiltbank.cpp
   test_line_pe.cpp
   test_ms_stereo.cpp
