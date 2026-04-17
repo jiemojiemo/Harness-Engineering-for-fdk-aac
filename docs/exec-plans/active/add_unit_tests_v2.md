@@ -96,6 +96,12 @@ sqlite3 -header -column build/coverage/coverage.sqlite3 \
    FROM file_coverage;"
 ```
 
+post-commit hook 控制文件：
+```bash
+git rev-parse --git-common-dir
+cat "$(git rev-parse --git-common-dir)/codex-post-commit.json"
+```
+
 ---
 
 # 记录
@@ -171,8 +177,13 @@ while True:
 
 **步骤 7** 处理 post-commit hook（如果触发）：
 - hook 约每 5 个 commit 触发一次，会自动执行，无需等待
-- hook 结束后检查是否有 review 建议，有则评估并修改代码后 git commit
-- 无论 hook 是否触发，处理完毕后立即回到步骤 1
+- hook 的 stdout/stderr 仅作日志，不作为控制依据
+- hook 必须写入 `$(git rev-parse --git-common-dir)/codex-post-commit.json`
+- 每次 `git commit` 后必须读取该 JSON，它是唯一控制信号 source of truth
+- 若 `must_continue == true` 且 `action == "continue"`，立即回到步骤 1，禁止输出 final
+- 若 `must_continue == true` 且 `action == "review"`，先处理 `review_file` 中的建议；完成后 git commit，并继续主循环
+- 只有 `action == "stop"` 且 `done_or_skip_files == total_files` 时，才允许退出并输出最终汇报
+- 无论 hook 是否触发 review，只要 `must_continue == true`，都必须继续主循环
 
 **步骤 8** 退出检查：
 - 查询 done/skip 文件数量
