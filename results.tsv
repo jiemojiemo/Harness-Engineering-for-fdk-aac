@@ -7,3 +7,5 @@ commit	file	status	file_cov	cov	description
 5da4ed14538b76d510e995bea4c535984d87b8c6	libPCMutils/src/pcmdmx_lib.cpp	continue	41.20%	23.60%	cover public api params applyframe dual-mode upmix and ancillary metadata paths
 1ebb79d103f803ca590077a66436b3e20a1a77ce	libAACdec/src/block.cpp	continue	2.48%	23.60%	baseline
 1ebb79d103f803ca590077a66436b3e20a1a77ce	libAACdec/src/block.cpp	continue	21.28%	23.76%	cover escape handling scale-factor paths and section-data validation branches
+0793968	libSBRdec/src/env_calc.cpp	continue	2.56%	23.76%	baseline
+0793968	libSBRdec/src/env_calc.cpp	continue	18.05%	24.06%	added helper-focused env_calc unit tests
