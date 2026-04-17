@@ -24,40 +24,58 @@ TEST(AacRamTest, StaticChannelInfoSupportsLastValidIndex) {
   FreeAacDecoderStaticChannelInfo(nullptr);
 }
 
-TEST(AacRamTest, DynamicChannelInfoAndOverlapBufferUseAlignedAllocators) {
+TEST(AacRamTest, DynamicChannelInfoUsesAlignedAllocatorAndClearsPointerOnFree) {
   auto* channelInfo = GetAacDecoderChannelInfo(7);
-  auto* overlapBuffer = GetOverlapBuffer(7);
 
   ASSERT_NE(channelInfo, nullptr);
-  ASSERT_NE(overlapBuffer, nullptr);
 
   FreeAacDecoderChannelInfo(&channelInfo);
-  FreeOverlapBuffer(&overlapBuffer);
 
   EXPECT_EQ(channelInfo, nullptr);
-  EXPECT_EQ(overlapBuffer, nullptr);
   FreeAacDecoderChannelInfo(nullptr);
+}
+
+TEST(AacRamTest, OverlapBufferUsesAlignedAllocatorAndClearsPointerOnFree) {
+  auto* overlapBuffer = GetOverlapBuffer(7);
+
+  ASSERT_NE(overlapBuffer, nullptr);
+
+  FreeOverlapBuffer(&overlapBuffer);
+
+  EXPECT_EQ(overlapBuffer, nullptr);
   FreeOverlapBuffer(nullptr);
 }
 
-TEST(AacRamTest, SharedStateAllocationsCanBeFreedAndCleared) {
+TEST(AacRamTest, DrcInfoAllocationCanBeFreedAndCleared) {
   auto* drcInfo = GetDrcInfo(0);
-  auto* cpeData = GetCpePersistentData(0);
-  auto* cplxPrediction = GetCplxPredictionData(0);
 
   ASSERT_NE(drcInfo, nullptr);
-  ASSERT_NE(cpeData, nullptr);
-  ASSERT_NE(cplxPrediction, nullptr);
 
   FreeDrcInfo(&drcInfo);
-  FreeCpePersistentData(&cpeData);
-  FreeCplxPredictionData(&cplxPrediction);
 
   EXPECT_EQ(drcInfo, nullptr);
-  EXPECT_EQ(cpeData, nullptr);
-  EXPECT_EQ(cplxPrediction, nullptr);
   FreeDrcInfo(nullptr);
+}
+
+TEST(AacRamTest, CpePersistentDataAllocationCanBeFreedAndCleared) {
+  auto* cpeData = GetCpePersistentData(0);
+
+  ASSERT_NE(cpeData, nullptr);
+
+  FreeCpePersistentData(&cpeData);
+
+  EXPECT_EQ(cpeData, nullptr);
   FreeCpePersistentData(nullptr);
+}
+
+TEST(AacRamTest, ComplexPredictionAllocationCanBeFreedAndCleared) {
+  auto* cplxPrediction = GetCplxPredictionData(0);
+
+  ASSERT_NE(cplxPrediction, nullptr);
+
+  FreeCplxPredictionData(&cplxPrediction);
+
+  EXPECT_EQ(cplxPrediction, nullptr);
   FreeCplxPredictionData(nullptr);
 }
 

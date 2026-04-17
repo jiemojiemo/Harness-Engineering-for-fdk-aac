@@ -43,7 +43,7 @@ TEST(SacencDelayTest, InitAndSubCalculateRejectNullHandle) {
             SACENC_INVALID_HANDLE);
 }
 
-TEST(SacencDelayTest, SetterRangeChecksAcceptOnlySupportedValues) {
+TEST(SacencDelayTest, DmxAlignSetterRejectsUnsupportedValues) {
   DelayHandle delay;
 
   ASSERT_NE(delay.get(), nullptr);
@@ -51,20 +51,44 @@ TEST(SacencDelayTest, SetterRangeChecksAcceptOnlySupportedValues) {
   EXPECT_EQ(fdk_sacenc_delay_SetDmxAlign(delay.get(), 1), SACENC_OK);
   EXPECT_EQ(fdk_sacenc_delay_SetDmxAlign(delay.get(), 2),
             SACENC_INVALID_CONFIG);
+}
+
+TEST(SacencDelayTest, TimeDomainDownmixSetterRejectsNegativeValues) {
+  DelayHandle delay;
+
+  ASSERT_NE(delay.get(), nullptr);
 
   EXPECT_EQ(fdk_sacenc_delay_SetTimeDomDmx(delay.get(), 0), SACENC_OK);
   EXPECT_EQ(fdk_sacenc_delay_SetTimeDomDmx(delay.get(), -1),
             SACENC_INVALID_CONFIG);
+}
+
+TEST(SacencDelayTest, DynamicOutputAlignmentSetterRejectsUnsupportedValues) {
+  DelayHandle delay;
+
+  ASSERT_NE(delay.get(), nullptr);
 
   EXPECT_EQ(fdk_sacenc_delay_SetSacTimeAlignmentDynamicOut(delay.get(), 1),
             SACENC_OK);
   EXPECT_EQ(fdk_sacenc_delay_SetSacTimeAlignmentDynamicOut(delay.get(), 3),
             SACENC_INVALID_CONFIG);
+}
+
+TEST(SacencDelayTest, NsacTimeAlignmentSetterRejectsValuesBelowLowerBound) {
+  DelayHandle delay;
+
+  ASSERT_NE(delay.get(), nullptr);
 
   EXPECT_EQ(fdk_sacenc_delay_SetNSacTimeAlignment(delay.get(), 32767),
             SACENC_OK);
   EXPECT_EQ(fdk_sacenc_delay_SetNSacTimeAlignment(delay.get(), -32769),
             SACENC_INVALID_CONFIG);
+}
+
+TEST(SacencDelayTest, MinimizeDelaySetterRejectsUnsupportedValues) {
+  DelayHandle delay;
+
+  ASSERT_NE(delay.get(), nullptr);
 
   EXPECT_EQ(fdk_sacenc_delay_SetMinimizeDelay(delay.get(), 1), SACENC_OK);
   EXPECT_EQ(fdk_sacenc_delay_SetMinimizeDelay(delay.get(), 7),
