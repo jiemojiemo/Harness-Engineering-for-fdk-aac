@@ -57,11 +57,13 @@ TEST(PsEncodeLifecycleTest, CreateAndDestroyValidateHandlePointers) {
   EXPECT_EQ(handle, nullptr);
 }
 
-TEST_F(PsEncodeFixture, InitConfiguresSupportedBandModesAndRejectsUnknownMode) {
+TEST(PsEncodeInitTest, RejectsNullHandle) {
   EXPECT_EQ(FDKsbrEnc_InitPSEncode(nullptr, PS_BANDS_COARSE,
                                    FL2FXCONST_DBL(0.1f)),
             PSENC_INVALID_HANDLE);
+}
 
+TEST_F(PsEncodeFixture, InitConfiguresCoarseBandMode) {
   ASSERT_EQ(FDKsbrEnc_InitPSEncode(handle_, PS_BANDS_COARSE,
                                    FL2FXCONST_DBL(0.25f)),
             PSENC_OK);
@@ -69,7 +71,9 @@ TEST_F(PsEncodeFixture, InitConfiguresSupportedBandModesAndRejectsUnknownMode) {
   EXPECT_EQ(handle_->nQmfIidGroups, QMF_GROUPS_LO_RES);
   EXPECT_EQ(handle_->nSubQmfIidGroups, SUBQMF_GROUPS_LO_RES);
   EXPECT_EQ(handle_->iidQuantErrorThreshold, FL2FXCONST_DBL(0.25f));
+}
 
+TEST_F(PsEncodeFixture, InitConfiguresMidBandMode) {
   ASSERT_EQ(FDKsbrEnc_InitPSEncode(handle_, PS_BANDS_MID,
                                    FL2FXCONST_DBL(0.125f)),
             PSENC_OK);
@@ -77,7 +81,9 @@ TEST_F(PsEncodeFixture, InitConfiguresSupportedBandModesAndRejectsUnknownMode) {
   EXPECT_EQ(handle_->iidGroupBorders[0], 0);
   EXPECT_EQ(handle_->iidGroupBorders[QMF_GROUPS_LO_RES + SUBQMF_GROUPS_LO_RES],
             71);
+}
 
+TEST_F(PsEncodeFixture, InitRejectsUnknownBandMode) {
   EXPECT_EQ(FDKsbrEnc_InitPSEncode(handle_, static_cast<PS_BANDS>(99),
                                    FL2FXCONST_DBL(0.125f)),
             PSENC_INIT_ERROR);

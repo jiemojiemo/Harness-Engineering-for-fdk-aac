@@ -222,7 +222,7 @@ TEST_F(DrcGainDecoderPublicApiTest,
 }
 
 TEST_F(DrcGainDecoderPublicApiTest,
-       SetChannelGainsCopiesStartupStateForChannelGainDrcAndCanMuteOutput) {
+       SetChannelGainsCopiesStartupStateForChannelGainDrc) {
   std::array<FIXP_DBL, 8> channelGainDb = {
       static_cast<FIXP_DBL>(0), static_cast<FIXP_DBL>(MINVAL_DBL)};
   std::array<FIXP_DBL, 8> audioBuffer = {1, 2, 3, 4, 5, 6, 7, 8};
@@ -242,11 +242,15 @@ TEST_F(DrcGainDecoderPublicApiTest,
   EXPECT_EQ(gainDec_->drcGainBuffers.channelGain[0][0], gainDec_->channelGain[0]);
   EXPECT_EQ(gainDec_->drcGainBuffers.channelGain[1][NUM_LNB_FRAMES - 1],
             gainDec_->channelGain[1]);
+}
+
+TEST_F(DrcGainDecoderPublicApiTest,
+       SetChannelGainsCanMuteOutputWithoutChannelGainDrc) {
+  std::array<FIXP_DBL, 8> channelGainDb = {static_cast<FIXP_DBL>(MINVAL_DBL)};
+  std::array<FIXP_DBL, 8> audioBuffer = {1, 2, 3, 4, 5, 6, 7, 8};
 
   gainDec_->channelGainActiveDrcIndex = -1;
   gainDec_->status = 0;
-  audioBuffer = {1, 2, 3, 4, 5, 6, 7, 8};
-  channelGainDb[0] = static_cast<FIXP_DBL>(MINVAL_DBL);
 
   drcDec_GainDecoder_SetChannelGains(gainDec_, 1, 4, channelGainDb.data(), 4,
                                      audioBuffer.data());

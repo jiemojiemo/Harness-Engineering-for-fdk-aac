@@ -214,50 +214,50 @@ TEST_F(MpegSurroundDecoderFixture,
   EXPECT_EQ(bits, 0);
 }
 
-TEST_F(MpegSurroundDecoderFixture,
-       ParseValidatesAncHeadersAndRejectsOversizedStartSegments) {
+TEST_F(MpegSurroundDecoderFixture, ParseMarksReservedAncTypesAsPayloadErrors) {
   OpenFull();
 
-  {
-    FDK_BITSTREAM reader = MakeReader({{2U, 2U}, {0U, 2U}});
-    int mpsDataBits = 4;
+  FDK_BITSTREAM reader = MakeReader({{2U, 2U}, {0U, 2U}});
+  int mpsDataBits = 4;
 
-    EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
-                                        AOT_AAC_LC, 48000, 1024, 0),
-              MPS_OK);
-    EXPECT_EQ(mpsDataBits, 0);
-    EXPECT_NE(decoder_->initFlags[decoder_->bsFrameDecode] &
-                  MPEGS_INIT_ERROR_PAYLOAD,
-              0);
-  }
+  EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
+                                      AOT_AAC_LC, 48000, 1024, 0),
+            MPS_OK);
+  EXPECT_EQ(mpsDataBits, 0);
+  EXPECT_NE(decoder_->initFlags[decoder_->bsFrameDecode] &
+                MPEGS_INIT_ERROR_PAYLOAD,
+            0);
+}
 
+TEST_F(MpegSurroundDecoderFixture,
+       ParseMarksIllegalStopSequenceAsPayloadError) {
+  OpenFull();
   decoder_->initFlags[decoder_->bsFrameDecode] = 0;
   decoder_->ancStartStopPrev = MPEGS_STOP;
 
-  {
-    FDK_BITSTREAM reader = MakeReader({{0U, 2U}, {1U, 2U}});
-    int mpsDataBits = 4;
+  FDK_BITSTREAM reader = MakeReader({{0U, 2U}, {1U, 2U}});
+  int mpsDataBits = 4;
 
-    EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
-                                        AOT_AAC_LC, 48000, 1024, 0),
-              MPS_OK);
-    EXPECT_EQ(mpsDataBits, 0);
-    EXPECT_NE(decoder_->initFlags[decoder_->bsFrameDecode] &
-                  MPEGS_INIT_ERROR_PAYLOAD,
-              0);
-  }
+  EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
+                                      AOT_AAC_LC, 48000, 1024, 0),
+            MPS_OK);
+  EXPECT_EQ(mpsDataBits, 0);
+  EXPECT_NE(decoder_->initFlags[decoder_->bsFrameDecode] &
+                MPEGS_INIT_ERROR_PAYLOAD,
+            0);
+}
 
-  decoder_->initFlags[decoder_->bsFrameDecode] = 0;
+TEST_F(MpegSurroundDecoderFixture,
+       ParseRejectsOversizedStartSegments) {
+  OpenFull();
 
-  {
-    FDK_BITSTREAM reader = MakeReader({{0U, 2U}, {2U, 2U}});
-    int mpsDataBits = kMpsDataBufferSize * 8 + 12;
+  FDK_BITSTREAM reader = MakeReader({{0U, 2U}, {2U, 2U}});
+  int mpsDataBits = kMpsDataBufferSize * 8 + 12;
 
-    EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
-                                        AOT_AAC_LC, 48000, 1024, 0),
-              MPS_NOTOK);
-    EXPECT_EQ(mpsDataBits, kMpsDataBufferSize * 8 + 8);
-  }
+  EXPECT_EQ(mpegSurroundDecoder_Parse(decoder_, &reader, &mpsDataBits,
+                                      AOT_AAC_LC, 48000, 1024, 0),
+            MPS_NOTOK);
+  EXPECT_EQ(mpsDataBits, kMpsDataBufferSize * 8 + 8);
 }
 
 TEST_F(MpegSurroundDecoderFixture,

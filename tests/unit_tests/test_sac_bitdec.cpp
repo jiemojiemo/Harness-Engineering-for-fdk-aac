@@ -50,30 +50,32 @@ class SacBitdecFixture : public ::testing::Test {
   BS_LL_STATE llState_{};
 };
 
-TEST(SpatialDecDefaultSpecificConfigTest,
-     SelectsExpectedDefaultsForLowDelayAndRegularCodecs) {
-  SPATIAL_SPECIFIC_CONFIG eldConfig = {};
-  SPATIAL_SPECIFIC_CONFIG aacConfig = {};
+TEST(SpatialDecDefaultSpecificConfigTest, SelectsExpectedDefaultsForLowDelayCodecs) {
+  SPATIAL_SPECIFIC_CONFIG config = {};
 
-  ASSERT_EQ(SpatialDecDefaultSpecificConfig(&eldConfig, AOT_ER_AAC_ELD, 48000,
-                                            16, DECODER_LEVEL_0, 0, 1),
+  ASSERT_EQ(SpatialDecDefaultSpecificConfig(&config, AOT_ER_AAC_ELD, 48000, 16,
+                                            DECODER_LEVEL_0, 0, 1),
             MPS_OK);
-  ASSERT_EQ(SpatialDecDefaultSpecificConfig(&aacConfig, AOT_AAC_LC, 44100, 16,
+  EXPECT_EQ(config.freqRes, SPATIALDEC_FREQ_RES_23);
+  EXPECT_EQ(config.bsFixedGainDMX, SPATIALDEC_GAIN_RSVD2);
+  EXPECT_EQ(config.treeConfig, SPATIALDEC_MODE_RSVD7);
+  EXPECT_EQ(config.nOttBoxes, 1);
+  EXPECT_EQ(config.nInputChannels, 1);
+  EXPECT_EQ(config.nOutputChannels, 2);
+  EXPECT_EQ(config.OttConfig[0].nOttBands, 0);
+}
+
+TEST(SpatialDecDefaultSpecificConfigTest, SelectsExpectedDefaultsForRegularCodecs) {
+  SPATIAL_SPECIFIC_CONFIG config = {};
+
+  ASSERT_EQ(SpatialDecDefaultSpecificConfig(&config, AOT_AAC_LC, 44100, 16,
                                             DECODER_LEVEL_0, 0, 1),
             MPS_OK);
 
-  EXPECT_EQ(eldConfig.freqRes, SPATIALDEC_FREQ_RES_23);
-  EXPECT_EQ(eldConfig.bsFixedGainDMX, SPATIALDEC_GAIN_RSVD2);
-  EXPECT_EQ(eldConfig.treeConfig, SPATIALDEC_MODE_RSVD7);
-  EXPECT_EQ(eldConfig.nOttBoxes, 1);
-  EXPECT_EQ(eldConfig.nInputChannels, 1);
-  EXPECT_EQ(eldConfig.nOutputChannels, 2);
-  EXPECT_EQ(eldConfig.OttConfig[0].nOttBands, 0);
-
-  EXPECT_EQ(aacConfig.freqRes, SPATIALDEC_FREQ_RES_28);
-  EXPECT_EQ(aacConfig.bsFixedGainDMX, SPATIALDEC_GAIN_MODE0);
-  EXPECT_EQ(aacConfig.tempShapeConfig, SPATIALDEC_TS_TPNOWHITE);
-  EXPECT_EQ(aacConfig.decorrConfig, SPATIALDEC_DECORR_MODE0);
+  EXPECT_EQ(config.freqRes, SPATIALDEC_FREQ_RES_28);
+  EXPECT_EQ(config.bsFixedGainDMX, SPATIALDEC_GAIN_MODE0);
+  EXPECT_EQ(config.tempShapeConfig, SPATIALDEC_TS_TPNOWHITE);
+  EXPECT_EQ(config.decorrConfig, SPATIALDEC_DECORR_MODE0);
 }
 
 TEST(SpatialDecBsFrameLifecycleTest,
