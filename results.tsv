@@ -1,35 +1,3 @@
 commit	file	status	file_cov	cov	description
-571d066	libSACdec/src/sac_reshapeBBEnv.cpp	continue	0.00%	14.52%	baseline
-571d066	libSACdec/src/sac_reshapeBBEnv.cpp	continue	72.12%	14.75%	cover init and reshape branches
-d1f592c	libSBRenc/src/code_env.cpp	continue	0.00%	14.75%	baseline
-d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and envelope coding branches
-420f3be	libAACdec/src/aacdec_tns.cpp	done	90.62%	16.34%	cover TNS flag parsing, USAC presence handling, and apply branches
-0b7f13a	libSACdec/src/sac_tsd.cpp	done	93.33%	16.51%	cover TSD combinatorial decoding, helper math, and transient apply paths
-0653f37	libSACdec/src/sac_stp.cpp	continue	34.09%	16.60%	cover signal combiner helpers, init/destroy paths, and unsupported tree-config handling
-cc1bad7	libSBRdec/src/HFgen_preFlat.cpp	done	95.83%	16.82%	cover polynomial fit helpers and gain-vector flattening for silent and shaped inputs
-c61392c	libSBRdec/src/pvc_dec.cpp	done	93.06%	17.02%	cover PVC init, decode, end-of-frame, and grouped-energy expansion paths
-5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
-252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
-394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
-a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise detection, init/reset error handling, and estimate branches
-968f219	libSACdec/src/sac_smoothing.cpp	done	91.38%	17.18%	cover initialization, M1/M2 interpolation, and OPD smoothing branches
-968f219	libSBRdec/src/psdec.cpp	continue	88.89%	17.33%	cover lifecycle, reset, hybrid handoff, and slot processing branches
-5567826	libSACdec/src/sac_dec.cpp	continue	25.00%	17.69%	cover open/close, parser context, config compare, and channel property branches
-90059f9	libDRCdec/src/drcDec_selectionProcess.cpp	continue	9.67%	17.98%	cover lifecycle, codec mode, and parameter validation branches
-ea2e9d8	libAACenc/src/metadata_compressor.cpp	continue	55.25%	18.66%	cover lifecycle, channel mapping, profile selection, and calc branches
-fa985e5	libSACdec/src/sac_bitdec.cpp	continue	26.01%	19.15%	cover default config, header decode, frame decode, and bs frame lifecycle
-c550d6b	libSBRenc/src/ps_encode.cpp	continue	71.55%	19.71%	cover lifecycle, init modes, and repeated encode header/no-header branches
-c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	1.30%	19.71%	baseline
-c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	15.15%	19.97%	cover public threshold-adjustment entry points
-850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	1.33%	19.97%	baseline
-850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	24.00%	20.38%	cover decoder lifecycle, qmf config, parse guards, parameter setters, and delay state
-bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	continue	1.67%	20.38%	baseline
-bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	continue	68.33%	20.63%	cover gain decoder lifecycle, config wrappers, preprocess, conceal, channel gains, and support guards
-99d7c09174fe4c92ddad39f988d963092d2c0d44	libAACdec/src/aacdecoder.cpp	continue	1.81%	20.63%	baseline
-99d7c09174fe4c92ddad39f988d963092d2c0d44	libAACdec/src/aacdecoder.cpp	continue	6.01%	20.82%	cover ancillary helpers, core/public open-close, qmf sync, cfg change, and init guard branches
-045619fa711c17fc716db0850057c1cad173d790	libAACenc/src/aacenc_tns.cpp	continue	2.00%	20.82%	baseline
-045619fa711c17fc716db0850057c1cad173d790	libAACenc/src/aacenc_tns.cpp	continue	38.40%	21.10%	cover bandwidth rounding, init config branches, tns sync, and encode guards
-cf34f310abad3d3a08f28eabf973b9c9950cd7e7	libSBRenc/src/env_est.cpp	continue	2.06%	21.10%	baseline
-cf34f310abad3d3a08f28eabf973b9c9950cd7e7	libSBRenc/src/env_est.cpp	continue	5.93%	21.15%	cover extract-envelope create/init/delete helpers, low-delay offsets, state clearing, and delay calculation
-de5a3f2db5e6544b8c907895095ef24d8565ffcc	libSACenc/src/sacenc_bitstream.cpp	continue	2.17%	21.15%	baseline
-de5a3f2db5e6544b8c907895095ef24d8565ffcc	libSACenc/src/sacenc_bitstream.cpp	continue	63.48%	22.03%	cover bitstream lifecycle, config encoding, parameter-set copy, frame writing, and broadband-cue branches
+4e5e0a7468b34c4ba684066a69d74411950d69a2	libSACenc/src/sacenc_paramextract.cpp	continue	2.31%	22.03%	baseline
+4e5e0a7468b34c4ba684066a69d74411950d69a2	libSACenc/src/sacenc_paramextract.cpp	continue	46.92%	22.21%	cover lifecycle, init validation, mapping, and apply guard branches
