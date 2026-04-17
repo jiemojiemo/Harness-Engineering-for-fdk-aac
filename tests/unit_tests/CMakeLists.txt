@@ -88,7 +88,8 @@ add_executable(fdk-aac_unit_tests
   test_usacdec_lpc.cpp
   test_usacdec_fac.cpp
   test_usacdec_ace_ltp.cpp
-  test_usacdec_lpd.cpp)
+  test_usacdec_lpd.cpp
+  test_usacdec_ace_d4t64.cpp)
 
 target_link_libraries(fdk-aac_unit_tests
   PRIVATE
