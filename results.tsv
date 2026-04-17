@@ -78,6 +78,7 @@ edd09e1	libAACenc/src/grp_data.cpp	done	100.00%	5.90%	covered short-data groupin
 edd09e1	libAACdec/src/arm/block_arm.cpp	done	100.00%	5.90%	coverage attributed through arm include path in block.cpp; scale spectral data unit test now covers all branches
 edd09e1	libFDK/src/arm/scale_arm.cpp	done	100.00%	5.93%	covered positive/negative shift paths and both vectorized/tail loops in scaleValuesWithFactor
 697fdfa	libAACenc/src/transform.cpp	done	96.15%	5.95%	covered short-window exponent-consistency helper branches and strengthened low-overlap transform assertions
+094f8e6	libSACdec/src/sac_dec_conceal.cpp	continue	87.74%	14.26%	covered concealment init/apply/update/set-param branches with targeted state-machine tests
 b5a60d1	libDRCdec/src/drcDec_reader.cpp	continue	5.54%	7.53%	covered helper decoding and bitstream branches
 96b7b86	libSBRdec/src/env_calc.cpp	continue	2.56%	7.58%	covered sine mapping and pvc restore branches
 142b6d2	libSBRdec/src/env_extr.cpp	continue	14.60%	7.80%	covered sample-rate mapping, header init, previous frame init, and frame info validation
