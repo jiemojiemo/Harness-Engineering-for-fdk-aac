@@ -129,3 +129,4 @@ afdd1c1	libSBRdec/src/hbe.cpp	continue	34.29%	10.29%	covered HBE transposer allo
 262b7c8	libDRCdec/src/drcGainDec_preprocess.cpp	continue	39.35%	11.13%	covered DRC gain preprocess helper branches
 693fa3a	libMpegTPDec/src/tpdec_latm.cpp	continue	18.57%	11.25%	covered LATM helper reads, payload length checks, and early parse exits
 ca0ea4b	libAACdec/src/rvlcconceal.cpp	continue	85.58%	11.79%	covered bidirectional, previous-frame, statistical, and predictive RVLC concealment branches
+$(git rev-parse --short HEAD)	libSBRdec/src/sbrdec_freq_sca.cpp	skip	0.0%	12.17%	tests compile but no actual coverage - needs real SBR decoder integration
