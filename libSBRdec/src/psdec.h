@@ -314,6 +314,8 @@ int CreatePsDec(HANDLE_PS_DEC *h_PS_DEC, int aacSamplesPerFrame);
 
 int DeletePsDec(HANDLE_PS_DEC *h_PS_DEC);
 
+SBR_ERROR ResetPsDec(HANDLE_PS_DEC h_ps_d);
+
 void PreparePsProcessing(HANDLE_PS_DEC h_ps_d,
                          const FIXP_DBL *const *const rIntBufferLeft,
                          const FIXP_DBL *const *const iIntBufferLeft,

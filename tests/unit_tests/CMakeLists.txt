@@ -60,6 +60,7 @@ add_executable(fdk-aac_unit_tests
   test_pnsparam.cpp
   test_pcm_utils.cpp
   test_psbitdec.cpp
+  test_psdec.cpp
   test_pvc_dec.cpp
   test_psy_configuration.cpp
   test_quantize.cpp
@@ -70,6 +71,7 @@ add_executable(fdk-aac_unit_tests
   test_sac_dec_conceal.cpp
   test_sac_reshapeBBEnv.cpp
   test_sac_qmf.cpp
+  test_sac_smoothing.cpp
   test_sac_stp.cpp
   test_sac_tsd.cpp
   test_sacenc_delay.cpp

@@ -7,8 +7,10 @@ d1f592c	libSBRenc/src/code_env.cpp	continue	79.41%	15.00%	cover huffman init and
 0b7f13a	libSACdec/src/sac_tsd.cpp	done	93.33%	16.51%	cover TSD combinatorial decoding, helper math, and transient apply paths
 0653f37	libSACdec/src/sac_stp.cpp	continue	34.09%	16.60%	cover signal combiner helpers, init/destroy paths, and unsupported tree-config handling
 cc1bad7	libSBRdec/src/HFgen_preFlat.cpp	done	95.83%	16.82%	cover polynomial fit helpers and gain-vector flattening for silent and shaped inputs
-PENDING	libSBRdec/src/pvc_dec.cpp	done	93.06%	17.02%	cover PVC init, decode, end-of-frame, and grouped-energy expansion paths
+c61392c	libSBRdec/src/pvc_dec.cpp	done	93.06%	17.02%	cover PVC init, decode, end-of-frame, and grouped-energy expansion paths
 5842f96	libAACenc/src/block_switch.cpp	continue	70.21%	15.40%	cover init, attack detection, sync grouping, and low-delay translation branches
 252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
 394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
 a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise detection, init/reset error handling, and estimate branches
+PENDING	libSACdec/src/sac_smoothing.cpp	done	91.38%	17.18%	cover initialization, M1/M2 interpolation, and OPD smoothing branches
+PENDING	libSBRdec/src/psdec.cpp	continue	88.89%	17.33%	cover lifecycle, reset, hybrid handoff, and slot processing branches
