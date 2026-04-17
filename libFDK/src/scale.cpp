@@ -497,7 +497,7 @@ void scaleValues(FIXP_SGL *dst,       /*!< dst Vector */
 
   /* Return if scalefactor is Zero */
   if (scalefactor == 0) {
-    if (dst != src) FDKmemmove(dst, src, len * sizeof(FIXP_DBL));
+    if (dst != src) FDKmemmove(dst, src, len * sizeof(FIXP_SGL));
   } else {
     if (scalefactor > 0) {
       scalefactor = fixmin_I(scalefactor, (INT)DFRACT_BITS - 1);
