@@ -49,6 +49,19 @@ TEST(GenericStdsTest, AlignedAllocatorsRespectRequestedAlignment) {
   FDKafree_L(alignedL);
 }
 
+TEST(GenericStdsTest, AlignedAllocatorsUseDefaultAlignmentWhenZeroIsRequested) {
+  void* aligned = FDKaalloc(32, 0);
+  void* alignedL = FDKaalloc_L(32, 0, SECT_DATA_L1);
+
+  ASSERT_NE(aligned, nullptr);
+  ASSERT_NE(alignedL, nullptr);
+  EXPECT_EQ(reinterpret_cast<uintptr_t>(aligned) % ALIGNMENT_DEFAULT, 0u);
+  EXPECT_EQ(reinterpret_cast<uintptr_t>(alignedL) % ALIGNMENT_DEFAULT, 0u);
+
+  FDKafree(aligned);
+  FDKafree_L(alignedL);
+}
+
 TEST(GenericStdsTest, CallocInitializesAllocatedBytesToZero) {
   auto* values = static_cast<unsigned char*>(FDKcalloc(4, sizeof(unsigned char)));
 
