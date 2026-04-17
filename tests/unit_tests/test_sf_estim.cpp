@@ -2,18 +2,30 @@
 
 #include "sf_estim.h"
 
+namespace {
+
+constexpr FIXP_DBL kQuarterAmplitudeFormFactor = (FIXP_DBL)-167772163;
+constexpr FIXP_DBL kSixteenthAmplitudeFormFactor = (FIXP_DBL)-201326598;
+
+void ConfigureContiguousBands(PSY_OUT_CHANNEL *psyOut, INT sfbCnt,
+                              INT maxSfbPerGroup, INT width) {
+  psyOut->sfbCnt = sfbCnt;
+  psyOut->sfbPerGroup = sfbCnt;
+  psyOut->maxSfbPerGroup = maxSfbPerGroup;
+  for (INT band = 0; band <= sfbCnt; ++band) {
+    psyOut->sfbOffsets[band] = band * width;
+  }
+}
+
+}  // namespace
+
 TEST(FDKaacEncCalcFormFactorTest,
      CalculatesActiveBandsAndMarksUnusedBands) {
   QC_OUT_CHANNEL qcOut = {};
   PSY_OUT_CHANNEL psyOut = {};
   QC_OUT_CHANNEL *qcChannels[2] = {&qcOut, nullptr};
   PSY_OUT_CHANNEL *psyChannels[2] = {&psyOut, nullptr};
-  psyOut.sfbCnt = 4;
-  psyOut.sfbPerGroup = 4;
-  psyOut.maxSfbPerGroup = 2;
-  psyOut.sfbOffsets[0] = 0;
-  psyOut.sfbOffsets[1] = 4;
-  psyOut.sfbOffsets[2] = 8;
+  ConfigureContiguousBands(&psyOut, 4, 2, 4);
   psyOut.mdctSpectrum = qcOut.mdctSpectrum;
   for (int line = 0; line < 4; ++line) {
     qcOut.mdctSpectrum[line] = FL2FXCONST_DBL(0.25f);
@@ -24,8 +36,8 @@ TEST(FDKaacEncCalcFormFactorTest,
 
   FDKaacEnc_CalcFormFactor(qcChannels, psyChannels, 1);
 
-  EXPECT_EQ(qcOut.sfbFormFactorLdData[0], (FIXP_DBL)-167772163);
-  EXPECT_EQ(qcOut.sfbFormFactorLdData[1], (FIXP_DBL)-201326598);
+  EXPECT_EQ(qcOut.sfbFormFactorLdData[0], kQuarterAmplitudeFormFactor);
+  EXPECT_EQ(qcOut.sfbFormFactorLdData[1], kSixteenthAmplitudeFormFactor);
   EXPECT_EQ(qcOut.sfbFormFactorLdData[2], (FIXP_DBL)FDK_INT_MIN);
   EXPECT_EQ(qcOut.sfbFormFactorLdData[3], (FIXP_DBL)FDK_INT_MIN);
 }
@@ -36,12 +48,7 @@ TEST(FDKaacEncEstimateScaleFactorsTest,
   PSY_OUT_CHANNEL psyOut = {};
   QC_OUT_CHANNEL *qcChannels[2] = {&qcOut, nullptr};
   PSY_OUT_CHANNEL *psyChannels[2] = {&psyOut, nullptr};
-  psyOut.sfbCnt = 2;
-  psyOut.sfbPerGroup = 2;
-  psyOut.maxSfbPerGroup = 2;
-  psyOut.sfbOffsets[0] = 0;
-  psyOut.sfbOffsets[1] = 4;
-  psyOut.sfbOffsets[2] = 8;
+  ConfigureContiguousBands(&psyOut, 2, 2, 4);
   for (int line = 0; line < 8; ++line) {
     qcOut.mdctSpectrum[line] = FL2FXCONST_DBL(0.125f);
   }

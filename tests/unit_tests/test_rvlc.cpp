@@ -30,23 +30,66 @@ void AttachDynamicAndCommonData(CAacDecoderChannelInfo *channelInfo,
   channelInfo->pComData = commonData;
 }
 
+struct ChannelReadHarness {
+  CAacDecoderChannelInfo channelInfo = {};
+  CAacDecoderDynamicData dynamicData = {};
+  CAacDecoderCommonData commonData = {};
+
+  ChannelReadHarness() {
+    AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
+  }
+
+  CErRvlcInfo &RvlcInfo() { return commonData.overlay.aac.erRvlcInfo; }
+};
+
+struct StereoElementHarness {
+  CAacDecoderChannelInfo left = {};
+  CAacDecoderChannelInfo right = {};
+  CAacDecoderDynamicData leftDynamic = {};
+  CAacDecoderDynamicData rightDynamic = {};
+  CAacDecoderCommonData commonData = {};
+  CAacDecoderStaticChannelInfo leftStatic = {};
+  CAacDecoderStaticChannelInfo rightStatic = {};
+  CAacDecoderChannelInfo *channels[2] = {};
+  CAacDecoderStaticChannelInfo *staticChannels[2] = {};
+
+  StereoElementHarness() {
+    AttachDynamicAndCommonData(&left, &leftDynamic, &commonData);
+    AttachDynamicAndCommonData(&right, &rightDynamic, &commonData);
+    channels[0] = &left;
+    channels[1] = &right;
+    staticChannels[0] = &leftStatic;
+    staticChannels[1] = &rightStatic;
+  }
+};
+
+struct SingleElementHarness {
+  CAacDecoderChannelInfo channelInfo = {};
+  CAacDecoderDynamicData dynamicData = {};
+  CAacDecoderCommonData commonData = {};
+  CAacDecoderStaticChannelInfo staticInfo = {};
+  CAacDecoderChannelInfo *channels[1] = {&channelInfo};
+  CAacDecoderStaticChannelInfo *staticChannels[1] = {&staticInfo};
+
+  SingleElementHarness() {
+    AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
+  }
+};
+
 }  // namespace
 
 TEST(CRvlcReadTest, ReadsLongBlockSideInfoWithoutNoiseOrEscapes) {
   std::array<UCHAR, 16> buffer = {};
   FDK_BITSTREAM bitstream =
       MakeReader(&buffer, {{1, 1}, {0x5a, 8}, {0x12b, 9}, {0, 1}});
-  CAacDecoderChannelInfo channelInfo = {};
-  CAacDecoderDynamicData dynamicData = {};
-  CAacDecoderCommonData commonData = {};
-  AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
-  channelInfo.icsInfo.WindowSequence = BLOCK_LONG;
-  channelInfo.icsInfo.WindowGroups = 1;
-  channelInfo.icsInfo.MaxSfBands = 3;
+  ChannelReadHarness harness;
+  harness.channelInfo.icsInfo.WindowSequence = BLOCK_LONG;
+  harness.channelInfo.icsInfo.WindowGroups = 1;
+  harness.channelInfo.icsInfo.MaxSfBands = 3;
 
-  CRvlc_Read(&channelInfo, &bitstream);
+  CRvlc_Read(&harness.channelInfo, &bitstream);
 
-  const CErRvlcInfo &rvlcInfo = commonData.overlay.aac.erRvlcInfo;
+  const CErRvlcInfo &rvlcInfo = harness.RvlcInfo();
   EXPECT_EQ(rvlcInfo.sf_concealment, 1);
   EXPECT_EQ(rvlcInfo.rev_global_gain, 0x5a);
   EXPECT_EQ(rvlcInfo.length_of_rvlc_sf, 0x12b);
@@ -62,18 +105,15 @@ TEST(CRvlcReadTest, ReadsShortBlockNoiseAndEscapeSideInfo) {
   FDK_BITSTREAM bitstream = MakeReader(
       &buffer, {{0, 1}, {0x80, 8}, {0x345, 11}, {0x101, 9}, {1, 1},
                 {0x2a, 8}, {0x123, 9}});
-  CAacDecoderChannelInfo channelInfo = {};
-  CAacDecoderDynamicData dynamicData = {};
-  CAacDecoderCommonData commonData = {};
-  AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
-  channelInfo.icsInfo.WindowSequence = BLOCK_SHORT;
-  channelInfo.icsInfo.WindowGroups = 2;
-  channelInfo.icsInfo.MaxSfBands = 2;
-  dynamicData.aCodeBook[17] = NOISE_HCB;
+  ChannelReadHarness harness;
+  harness.channelInfo.icsInfo.WindowSequence = BLOCK_SHORT;
+  harness.channelInfo.icsInfo.WindowGroups = 2;
+  harness.channelInfo.icsInfo.MaxSfBands = 2;
+  harness.dynamicData.aCodeBook[17] = NOISE_HCB;
 
-  CRvlc_Read(&channelInfo, &bitstream);
+  CRvlc_Read(&harness.channelInfo, &bitstream);
 
-  const CErRvlcInfo &rvlcInfo = commonData.overlay.aac.erRvlcInfo;
+  const CErRvlcInfo &rvlcInfo = harness.RvlcInfo();
   EXPECT_EQ(rvlcInfo.sf_concealment, 0);
   EXPECT_EQ(rvlcInfo.rev_global_gain, 0x80);
   EXPECT_EQ(rvlcInfo.length_of_rvlc_sf, 0x345 - 9);
@@ -87,78 +127,48 @@ TEST(CRvlcReadTest, ReadsShortBlockNoiseAndEscapeSideInfo) {
 }
 
 TEST(CRvlcElementCheckTest, PropagatesMsStereoFailureToBothChannels) {
-  CAacDecoderChannelInfo left = {};
-  CAacDecoderChannelInfo right = {};
-  CAacDecoderDynamicData leftDynamic = {};
-  CAacDecoderDynamicData rightDynamic = {};
-  CAacDecoderCommonData commonData = {};
-  CAacDecoderStaticChannelInfo leftStatic = {};
-  CAacDecoderStaticChannelInfo rightStatic = {};
-  AttachDynamicAndCommonData(&left, &leftDynamic, &commonData);
-  AttachDynamicAndCommonData(&right, &rightDynamic, &commonData);
-  left.icsInfo.WindowSequence = BLOCK_SHORT;
-  right.icsInfo.WindowSequence = BLOCK_LONG;
-  leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 0;
-  rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
-  commonData.jointStereoData.MsMaskPresent = 1;
-  CAacDecoderChannelInfo *channels[] = {&left, &right};
-  CAacDecoderStaticChannelInfo *staticChannels[] = {&leftStatic, &rightStatic};
+  StereoElementHarness harness;
+  harness.left.icsInfo.WindowSequence = BLOCK_SHORT;
+  harness.right.icsInfo.WindowSequence = BLOCK_LONG;
+  harness.leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 0;
+  harness.rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
+  harness.commonData.jointStereoData.MsMaskPresent = 1;
 
-  CRvlc_ElementCheck(channels, staticChannels, AC_ER_RVLC, 2);
+  CRvlc_ElementCheck(harness.channels, harness.staticChannels, AC_ER_RVLC, 2);
 
-  EXPECT_EQ(leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
-  EXPECT_EQ(rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
-  EXPECT_EQ(leftStatic.concealmentInfo.rvlcPreviousBlockType, 0);
-  EXPECT_EQ(rightStatic.concealmentInfo.rvlcPreviousBlockType, 1);
-  EXPECT_EQ(leftStatic.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
-  EXPECT_EQ(rightStatic.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
+  EXPECT_EQ(harness.leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
+  EXPECT_EQ(harness.rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
+  EXPECT_EQ(harness.leftStatic.concealmentInfo.rvlcPreviousBlockType, 0);
+  EXPECT_EQ(harness.rightStatic.concealmentInfo.rvlcPreviousBlockType, 1);
+  EXPECT_EQ(harness.leftStatic.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
+  EXPECT_EQ(harness.rightStatic.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
 }
 
 TEST(CRvlcElementCheckTest, InvalidatesIntensityChannelWhenOtherChannelFailed) {
-  CAacDecoderChannelInfo left = {};
-  CAacDecoderChannelInfo right = {};
-  CAacDecoderDynamicData leftDynamic = {};
-  CAacDecoderDynamicData rightDynamic = {};
-  CAacDecoderCommonData commonData = {};
-  CAacDecoderStaticChannelInfo leftStatic = {};
-  CAacDecoderStaticChannelInfo rightStatic = {};
-  AttachDynamicAndCommonData(&left, &leftDynamic, &commonData);
-  AttachDynamicAndCommonData(&right, &rightDynamic, &commonData);
-  leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 0;
-  rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
-  rightDynamic.specificTo.aac.rvlcIntensityUsed = 1;
-  CAacDecoderChannelInfo *channels[] = {&left, &right};
-  CAacDecoderStaticChannelInfo *staticChannels[] = {&leftStatic, &rightStatic};
+  StereoElementHarness harness;
+  harness.leftDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 0;
+  harness.rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
+  harness.rightDynamic.specificTo.aac.rvlcIntensityUsed = 1;
 
-  CRvlc_ElementCheck(channels, staticChannels, AC_ER_RVLC, 2);
+  CRvlc_ElementCheck(harness.channels, harness.staticChannels, AC_ER_RVLC, 2);
 
-  EXPECT_EQ(rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
+  EXPECT_EQ(harness.rightDynamic.specificTo.aac.rvlcCurrentScaleFactorOK, 0);
 }
 
 TEST(CRvlcElementCheckTest, LeavesStateUntouchedWhenStaticInfoIsMissing) {
-  CAacDecoderChannelInfo channelInfo = {};
-  CAacDecoderDynamicData dynamicData = {};
-  CAacDecoderCommonData commonData = {};
-  AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
-  dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
-  CAacDecoderChannelInfo *channels[] = {&channelInfo};
+  SingleElementHarness harness;
+  harness.dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
 
-  CRvlc_ElementCheck(channels, nullptr, AC_ER_RVLC, 1);
+  CRvlc_ElementCheck(harness.channels, nullptr, AC_ER_RVLC, 1);
 
-  EXPECT_EQ(dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK, 1);
+  EXPECT_EQ(harness.dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK, 1);
 }
 
 TEST(CRvlcElementCheckTest, ClearsPreviousScaleFactorStateWithoutRvlcFlag) {
-  CAacDecoderChannelInfo channelInfo = {};
-  CAacDecoderDynamicData dynamicData = {};
-  CAacDecoderCommonData commonData = {};
-  CAacDecoderStaticChannelInfo staticInfo = {};
-  AttachDynamicAndCommonData(&channelInfo, &dynamicData, &commonData);
-  dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
-  CAacDecoderChannelInfo *channels[] = {&channelInfo};
-  CAacDecoderStaticChannelInfo *staticChannels[] = {&staticInfo};
+  SingleElementHarness harness;
+  harness.dynamicData.specificTo.aac.rvlcCurrentScaleFactorOK = 1;
 
-  CRvlc_ElementCheck(channels, staticChannels, 0, 1);
+  CRvlc_ElementCheck(harness.channels, harness.staticChannels, 0, 1);
 
-  EXPECT_EQ(staticInfo.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
+  EXPECT_EQ(harness.staticInfo.concealmentInfo.rvlcPreviousScaleFactorOK, 0);
 }
