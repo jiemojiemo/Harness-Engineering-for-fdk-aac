@@ -27,6 +27,7 @@ add_executable(fdk-aac_unit_tests
   test_channel.cpp
   test_chaosmeasure.cpp
   test_drcDec_reader.cpp
+  test_drcGainDec_preprocess.cpp
   test_env_calc.cpp
   test_env_extr.cpp
   test_env_bit.cpp
