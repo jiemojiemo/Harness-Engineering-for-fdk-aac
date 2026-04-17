@@ -31,3 +31,5 @@ bcdc9b208fc9415f3d4e76a45c38bfd45ee9d1f8	libDRCdec/src/drcDec_gainDecoder.cpp	co
 045619fa711c17fc716db0850057c1cad173d790	libAACenc/src/aacenc_tns.cpp	continue	38.40%	21.10%	cover bandwidth rounding, init config branches, tns sync, and encode guards
 cf34f310abad3d3a08f28eabf973b9c9950cd7e7	libSBRenc/src/env_est.cpp	continue	2.06%	21.10%	baseline
 cf34f310abad3d3a08f28eabf973b9c9950cd7e7	libSBRenc/src/env_est.cpp	continue	5.93%	21.15%	cover extract-envelope create/init/delete helpers, low-delay offsets, state clearing, and delay calculation
+de5a3f2db5e6544b8c907895095ef24d8565ffcc	libSACenc/src/sacenc_bitstream.cpp	continue	2.17%	21.15%	baseline
+de5a3f2db5e6544b8c907895095ef24d8565ffcc	libSACenc/src/sacenc_bitstream.cpp	continue	63.48%	22.03%	cover bitstream lifecycle, config encoding, parameter-set copy, frame writing, and broadband-cue branches

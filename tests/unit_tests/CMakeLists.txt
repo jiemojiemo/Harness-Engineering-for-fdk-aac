@@ -86,6 +86,7 @@ add_executable(fdk-aac_unit_tests
   test_sac_stp.cpp
   test_sac_tsd.cpp
   test_sacenc_delay.cpp
+  test_sacenc_bitstream.cpp
   test_sacenc_filter.cpp
   test_sacenc_nlc_enc.cpp
   test_sbr_ram.cpp
