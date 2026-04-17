@@ -21,3 +21,5 @@ fa985e5	libSACdec/src/sac_bitdec.cpp	continue	26.01%	19.15%	cover default config
 c550d6b	libSBRenc/src/ps_encode.cpp	continue	71.55%	19.71%	cover lifecycle, init modes, and repeated encode header/no-header branches
 c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	1.30%	19.71%	baseline
 c550d6b951b84ea723b6b427f5adeb1832e79cf4	libAACenc/src/adj_thr.cpp	continue	15.15%	19.97%	cover public threshold-adjustment entry points
+850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	1.33%	19.97%	baseline
+850ebc70f46f9f4937560c6ccfe309a91dee9867	libSACdec/src/sac_dec_lib.cpp	continue	24.00%	20.38%	cover decoder lifecycle, qmf config, parse guards, parameter setters, and delay state
