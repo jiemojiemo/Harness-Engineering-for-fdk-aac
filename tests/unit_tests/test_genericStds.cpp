@@ -8,6 +8,11 @@
 
 #include "genericStds.h"
 
+UINT FDKtoLittleEndianWithFlag(UINT val, int isLittleEndian);
+UINT FDKfwrite_EL_withEndianness(const void* ptrf, INT size, UINT nmemb, FDKFILE* fp,
+                                 int isLittleEndian);
+void FDKfread_EL_applyEndianness(void* dst, INT size, UINT nmemb, int isLittleEndian);
+
 namespace {
 
 std::string MakeTempPath(const char* suffix) {
@@ -178,6 +183,15 @@ TEST(GenericStdsTest, EndianHelpersMatchNativeLayoutForHost) {
   }
 }
 
+TEST(GenericStdsTest, ToLittleEndianSwapsBytesWhenBigEndianIsRequested) {
+  EXPECT_EQ(FDKtoLittleEndianWithFlag(0x11223344u, 0), 0x44332211u);
+}
+
+TEST(GenericStdsTest, GetcharReadsQueuedStdinByte) {
+  ASSERT_NE(ungetc('Q', stdin), EOF);
+  EXPECT_EQ(FDKgetchar(), 'Q');
+}
+
 TEST(GenericStdsTest, SprintfFormatsIntoCallerBuffer) {
   std::array<char, 32> buffer = {};
 
@@ -319,6 +333,39 @@ TEST(GenericStdsTest, FileWrappersReadLinesWithFgets) {
   ASSERT_NE(FDKfgets(line, sizeof(line), reader), nullptr);
   EXPECT_STREQ(line, "alpha\n");
   EXPECT_EQ(FDKfclose(reader), 0);
+}
+
+TEST(GenericStdsTest, FwriteELReversesEachElementWhenBigEndianIsRequested) {
+  TempFilePath path("genericStds_big_endian_write.bin");
+  const std::array<unsigned char, 4> native = {0x11, 0x22, 0x33, 0x44};
+  std::array<unsigned char, 4> written = {};
+
+  FDKFILE* writer = FDKfopen(path.c_str(), "wb");
+  ASSERT_NE(writer, nullptr);
+  EXPECT_EQ(FDKfwrite_EL_withEndianness(native.data(), 2, 2, writer, 0), 2u);
+  EXPECT_EQ(FDKfclose(writer), 0);
+
+  FDKFILE* reader = FDKfopen(path.c_str(), "rb");
+  ASSERT_NE(reader, nullptr);
+  EXPECT_EQ(FDKfread(written.data(), 1, written.size(), reader), written.size());
+  EXPECT_EQ(FDKfclose(reader), 0);
+  EXPECT_EQ((std::array<unsigned char, 4>{0x22, 0x11, 0x44, 0x33}), written);
+}
+
+TEST(GenericStdsTest, FreadELApplyEndiannessSwapsEachMultiByteElementWhenBigEndianIsRequested) {
+  std::array<unsigned char, 4> bytes = {0x11, 0x22, 0x33, 0x44};
+
+  FDKfread_EL_applyEndianness(bytes.data(), 2, 2, 0);
+
+  EXPECT_EQ((std::array<unsigned char, 4>{0x22, 0x11, 0x44, 0x33}), bytes);
+}
+
+TEST(GenericStdsTest, FreadELApplyEndiannessLeavesSingleByteElementsUntouched) {
+  std::array<unsigned char, 4> bytes = {0x11, 0x22, 0x33, 0x44};
+
+  FDKfread_EL_applyEndianness(bytes.data(), 1, bytes.size(), 0);
+
+  EXPECT_EQ((std::array<unsigned char, 4>{0x11, 0x22, 0x33, 0x44}), bytes);
 }
 
 TEST(GenericStdsTest, PrintDisclaimerWritesCopyrightNotice) {

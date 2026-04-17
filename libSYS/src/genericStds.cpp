@@ -145,6 +145,12 @@ static void *alignPtrWithRequestedAlignment(void *addr, UINT alignment) {
 #include <stdlib.h>
 #include <stdio.h>
 
+UINT FDKtoLittleEndianWithFlag(UINT val, int isLittleEndian);
+UINT FDKfwrite_EL_withEndianness(const void *ptrf, INT size, UINT nmemb,
+                                 FDKFILE *fp, int isLittleEndian);
+void FDKfread_EL_applyEndianness(void *dst, INT size, UINT nmemb,
+                                 int isLittleEndian);
+
 void FDKprintf(const char *szFmt, ...) {
   va_list ap;
   va_start(ap, szFmt);
@@ -322,11 +328,15 @@ int IS_LITTLE_ENDIAN(void) {
   return (*((UCHAR *)(&(__dummy))));
 }
 
-UINT TO_LITTLE_ENDIAN(UINT val) {
-  return IS_LITTLE_ENDIAN()
+UINT FDKtoLittleEndianWithFlag(UINT val, int isLittleEndian) {
+  return isLittleEndian
              ? val
              : (((val & 0xff) << 24) | ((val & 0xff00) << 8) |
                 ((val & 0xff0000) >> 8) | ((val & 0xff000000) >> 24));
+}
+
+UINT TO_LITTLE_ENDIAN(UINT val) {
+  return FDKtoLittleEndianWithFlag(val, IS_LITTLE_ENDIAN());
 }
 
 /* ==================== FILE I/O ====================== */
@@ -356,7 +366,12 @@ char *FDKfgets(void *dst, INT size, FDKFILE *fp) {
 void FDKrewind(FDKFILE *fp) { FDKfseek((FILE *)fp, 0, FDKSEEK_SET); }
 
 UINT FDKfwrite_EL(const void *ptrf, INT size, UINT nmemb, FDKFILE *fp) {
-  if (IS_LITTLE_ENDIAN()) {
+  return FDKfwrite_EL_withEndianness(ptrf, size, nmemb, fp, IS_LITTLE_ENDIAN());
+}
+
+UINT FDKfwrite_EL_withEndianness(const void *ptrf, INT size, UINT nmemb,
+                                 FDKFILE *fp, int isLittleEndian) {
+  if (isLittleEndian) {
     FDKfwrite(ptrf, size, nmemb, fp);
   } else {
     UINT n;
@@ -374,9 +389,33 @@ UINT FDKfwrite_EL(const void *ptrf, INT size, UINT nmemb, FDKFILE *fp) {
   return nmemb;
 }
 
-UINT FDKfread_EL(void *dst, INT size, UINT nmemb, FDKFILE *fp) {
-  UINT n, s0, s1, err;
+void FDKfread_EL_applyEndianness(void *dst, INT size, UINT nmemb,
+                                 int isLittleEndian) {
+  UINT n, s0, s1;
   UCHAR tmp, *ptr;
+
+  if (isLittleEndian) {
+    return;
+  }
+
+  if (size <= 1) {
+    return;
+  }
+
+  ptr = (UCHAR *)dst;
+  for (n = 0; n < nmemb; n++) {
+    for (s0 = 0, s1 = size - 1; s0 < s1; s0++, s1--) {
+      tmp = ptr[s0];
+      ptr[s0] = ptr[s1];
+      ptr[s1] = tmp;
+    }
+    ptr += size;
+  }
+}
+
+UINT FDKfread_EL(void *dst, INT size, UINT nmemb, FDKFILE *fp) {
+  UINT n, err;
+  UCHAR *ptr;
   UCHAR tmp24[3];
 
   /* Enforce alignment of 24 bit data. */
@@ -403,17 +442,7 @@ UINT FDKfread_EL(void *dst, INT size, UINT nmemb, FDKFILE *fp) {
       return err;
     }
   }
-  if (!IS_LITTLE_ENDIAN() && size > 1) {
-    ptr = (UCHAR *)dst;
-    for (n = 0; n < nmemb; n++) {
-      for (s0 = 0, s1 = size - 1; s0 < s1; s0++, s1--) {
-        tmp = ptr[s0];
-        ptr[s0] = ptr[s1];
-        ptr[s1] = tmp;
-      }
-      ptr += size;
-    }
-  }
+  FDKfread_EL_applyEndianness(dst, size, nmemb, IS_LITTLE_ENDIAN());
   return err;
 }
 
