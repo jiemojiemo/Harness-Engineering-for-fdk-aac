@@ -18,3 +18,4 @@ af9ccb8804f827035a832bd8dfa601ebdef94c4a	libAACenc/src/aacenc.cpp	continue	24.23
 11dcffe	libMpegTPDec/src/tpdec_asc.cpp	continue	29.95%	25.97%	cover program config, asc parsing helpers, usac frame length, config storage, and extension parse branches
 11dcffe	libMpegTPDec/src/tpdec_adts.cpp	continue	69.79%	25.97%	cover adts header, crc, raw data block, pce restore, and writer branch paths
 ecc45fc	libDRCdec/src/FDK_drcDecLib.cpp	continue	68.18%	27.04%	cover public lifecycle params reads processing downmix and lib info branches
+a1f435b	libAACenc/src/aacenc_lib.cpp	continue	41.42%	28.99%	cover public encoder lifecycle params encode validation info and lib info branches

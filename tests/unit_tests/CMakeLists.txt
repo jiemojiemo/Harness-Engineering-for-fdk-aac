@@ -20,6 +20,7 @@ add_executable(fdk-aac_unit_tests
   test_fft.cpp
   test_aac_ram.cpp
   test_aacenc.cpp
+  test_aacenc_lib.cpp
   test_aacdecoder.cpp
   test_aacdec_hcr.cpp
   test_aacdec_hcr_bit.cpp
