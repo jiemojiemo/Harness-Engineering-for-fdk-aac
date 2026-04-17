@@ -76,7 +76,16 @@ TEST(SacStpCombineSignalTest, ScaleHelpersPreserveDrySignalWhenScaleIsZero) {
   EXPECT_EQ(dryImag2, (std::array<FIXP_DBL, 2>{16, 20}));
 }
 
-TEST(SacStpLifecycleTest, CreateInitAndDestroyManageState) {
+TEST(SacStpLifecycleTest, CreateAllocatesHandle) {
+  HANDLE_STP_DEC handle = nullptr;
+
+  ASSERT_EQ(subbandTPCreate(&handle), MPS_OK);
+  ASSERT_NE(handle, nullptr);
+  subbandTPDestroy(&handle);
+  EXPECT_EQ(handle, nullptr);
+}
+
+TEST(SacStpLifecycleTest, InitResetsStateToKnownDefaults) {
   HANDLE_STP_DEC handle = nullptr;
 
   ASSERT_EQ(subbandTPCreate(&handle), MPS_OK);
@@ -102,13 +111,21 @@ TEST(SacStpLifecycleTest, DestroyIgnoresNullHandlePointer) {
   subbandTPDestroy(nullptr);
 }
 
-TEST(SacStpApplyTest, RejectsUnsupportedTreeConfigAndIncrementsEnergyUpdateCounter) {
+TEST(SacStpApplyTest, RejectsUnsupportedTreeConfig) {
   StpHarness harness;
   SPATIAL_BS_FRAME frame = {};
 
   const SACDEC_ERROR result = subbandTPApply(&harness.self, &frame);
 
   EXPECT_EQ(result, MPS_WRONG_TREECONFIG);
+}
+
+TEST(SacStpApplyTest, IncrementsEnergyUpdateCounterBeforeReturningTreeConfigError) {
+  StpHarness harness;
+  SPATIAL_BS_FRAME frame = {};
+
+  EXPECT_EQ(harness.stp.update_old_ener, 0);
+  EXPECT_EQ(subbandTPApply(&harness.self, &frame), MPS_WRONG_TREECONFIG);
   EXPECT_EQ(harness.stp.update_old_ener, 1);
 }
 

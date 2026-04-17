@@ -16,4 +16,4 @@ a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise d
 968f219	libSBRdec/src/psdec.cpp	continue	88.89%	17.33%	cover lifecycle, reset, hybrid handoff, and slot processing branches
 5567826	libSACdec/src/sac_dec.cpp	continue	25.00%	17.69%	cover open/close, parser context, config compare, and channel property branches
 90059f9	libDRCdec/src/drcDec_selectionProcess.cpp	continue	9.67%	17.98%	cover lifecycle, codec mode, and parameter validation branches
-PENDING	libAACenc/src/metadata_compressor.cpp	continue	55.25%	18.66%	cover lifecycle, channel mapping, profile selection, and calc branches
+ea2e9d8	libAACenc/src/metadata_compressor.cpp	continue	55.25%	18.66%	cover lifecycle, channel mapping, profile selection, and calc branches
