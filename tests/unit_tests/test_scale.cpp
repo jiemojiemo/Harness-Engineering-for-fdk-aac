@@ -131,31 +131,51 @@ TEST(ScaleValuesWithFactorTest, AppliesNegativeShiftAndHandlesRemainderSamples) 
   EXPECT_EQ(values, expected);
 }
 
-TEST(ScaleValuesVectorTest, HandlesSinglePrecisionPositiveNegativeAndZeroScale) {
+TEST(ScaleValuesVectorTest, ShiftsSinglePrecisionValuesLeft) {
   std::array<FIXP_SGL, 6> positive = {1, -2, 3, -4, 5, -6};
-  std::array<FIXP_SGL, 5> negative = {32, -64, 96, -128, 160};
-  std::array<FIXP_SGL, 4> unchanged = {7, -8, 9, -10};
 
   scaleValues(positive.data(), (INT)positive.size(), 2);
-  scaleValues(negative.data(), (INT)negative.size(), -3);
-  scaleValues(unchanged.data(), (INT)unchanged.size(), 0);
 
   EXPECT_EQ(positive, (std::array<FIXP_SGL, 6>{4, -8, 12, -16, 20, -24}));
+}
+
+TEST(ScaleValuesVectorTest, ShiftsSinglePrecisionValuesRight) {
+  std::array<FIXP_SGL, 5> negative = {32, -64, 96, -128, 160};
+
+  scaleValues(negative.data(), (INT)negative.size(), -3);
+
   EXPECT_EQ(negative, (std::array<FIXP_SGL, 5>{4, -8, 12, -16, 20}));
+}
+
+TEST(ScaleValuesVectorTest, LeavesSinglePrecisionValuesUnchangedAtZeroScale) {
+  std::array<FIXP_SGL, 4> unchanged = {7, -8, 9, -10};
+
+  scaleValues(unchanged.data(), (INT)unchanged.size(), 0);
+
   EXPECT_EQ(unchanged, (std::array<FIXP_SGL, 4>{7, -8, 9, -10}));
 }
 
-TEST(ScaleValuesVectorTest, HandlesDoublePrecisionPositiveNegativeAndZeroScale) {
+TEST(ScaleValuesVectorTest, ShiftsDoublePrecisionValuesLeft) {
   std::array<FIXP_DBL, 6> positive = {1, -2, 3, -4, 5, -6};
-  std::array<FIXP_DBL, 5> negative = {32, -64, 96, -128, 160};
-  std::array<FIXP_DBL, 4> unchanged = {7, -8, 9, -10};
 
   scaleValues(positive.data(), (INT)positive.size(), 3);
-  scaleValues(negative.data(), (INT)negative.size(), -2);
-  scaleValues(unchanged.data(), (INT)unchanged.size(), 0);
 
   EXPECT_EQ(positive, (std::array<FIXP_DBL, 6>{8, -16, 24, -32, 40, -48}));
+}
+
+TEST(ScaleValuesVectorTest, ShiftsDoublePrecisionValuesRight) {
+  std::array<FIXP_DBL, 5> negative = {32, -64, 96, -128, 160};
+
+  scaleValues(negative.data(), (INT)negative.size(), -2);
+
   EXPECT_EQ(negative, (std::array<FIXP_DBL, 5>{8, -16, 24, -32, 40}));
+}
+
+TEST(ScaleValuesVectorTest, LeavesDoublePrecisionValuesUnchangedAtZeroScale) {
+  std::array<FIXP_DBL, 4> unchanged = {7, -8, 9, -10};
+
+  scaleValues(unchanged.data(), (INT)unchanged.size(), 0);
+
   EXPECT_EQ(unchanged, (std::array<FIXP_DBL, 4>{7, -8, 9, -10}));
 }
 
@@ -192,39 +212,40 @@ TEST(ScaleValuesSaturateTest, ConvertsDoubleSourceToSinglePrecisionDestination) 
 
   scaleValuesSaturate(destination.data(), source.data(), (INT)source.size(), 1);
 
-  EXPECT_EQ(destination[0],
-            FX_DBL2FX_SGL(fAddSaturate(scaleValueSaturate(source[0], 1),
-                                       (FIXP_DBL)0x8000)));
-  EXPECT_EQ(destination[1],
-            FX_DBL2FX_SGL(fAddSaturate(scaleValueSaturate(source[1], 1),
-                                       (FIXP_DBL)0x8000)));
-  EXPECT_EQ(destination[2],
-            FX_DBL2FX_SGL(fAddSaturate(scaleValueSaturate(source[2], 1),
-                                       (FIXP_DBL)0x8000)));
-  EXPECT_EQ(destination[3],
-            FX_DBL2FX_SGL(fAddSaturate(scaleValueSaturate(source[3], 1),
-                                       (FIXP_DBL)0x8000)));
-  EXPECT_EQ(destination[4],
-            FX_DBL2FX_SGL(fAddSaturate(scaleValueSaturate(source[4], 1),
-                                       (FIXP_DBL)0x8000)));
+  EXPECT_EQ(destination, (std::array<FIXP_SGL, 5>{0, 2, -4, 6, -8}));
 }
 
-TEST(ScaleValuesSaturateTest, HandlesSinglePrecisionVectorAndSourceCopies) {
+TEST(ScaleValuesSaturateTest, LeavesSinglePrecisionVectorUnchangedAtZeroScale) {
   std::array<FIXP_SGL, 4> unchanged = {11, -12, 13, -14};
-  std::array<FIXP_SGL, 3> shifted = {16, -32, 64};
-  std::array<FIXP_SGL, 4> source = {10, -20, 30, -40};
-  std::array<FIXP_SGL, 4> copied = {};
-  std::array<FIXP_SGL, 5> shiftedCopy = {80, -160, 320, -640, 1280};
 
   scaleValuesSaturate(unchanged.data(), (INT)unchanged.size(), 0);
+
+  EXPECT_EQ(unchanged, (std::array<FIXP_SGL, 4>{11, -12, 13, -14}));
+}
+
+TEST(ScaleValuesSaturateTest, ShiftsSinglePrecisionVectorInPlace) {
+  std::array<FIXP_SGL, 3> shifted = {16, -32, 64};
+
   scaleValuesSaturate(shifted.data(), (INT)shifted.size(), 1);
+
+  EXPECT_EQ(shifted, (std::array<FIXP_SGL, 3>{32, -64, 128}));
+}
+
+TEST(ScaleValuesSaturateTest, CopiesSinglePrecisionSourceWhenScaleIsZero) {
+  std::array<FIXP_SGL, 4> source = {10, -20, 30, -40};
+  std::array<FIXP_SGL, 4> copied = {};
+
   scaleValuesSaturate(copied.data(), source.data(), (INT)source.size(), 0);
+
+  EXPECT_EQ(copied, source);
+}
+
+TEST(ScaleValuesSaturateTest, ShiftsSinglePrecisionCopyInPlaceWhenScaleIsNegative) {
+  std::array<FIXP_SGL, 5> shiftedCopy = {80, -160, 320, -640, 1280};
+
   scaleValuesSaturate(shiftedCopy.data(), shiftedCopy.data(),
                       (INT)shiftedCopy.size(), -2);
 
-  EXPECT_EQ(unchanged, (std::array<FIXP_SGL, 4>{11, -12, 13, -14}));
-  EXPECT_EQ(shifted, (std::array<FIXP_SGL, 3>{32, -64, 128}));
-  EXPECT_EQ(copied, source);
   EXPECT_EQ(shiftedCopy,
             (std::array<FIXP_SGL, 5>{20, -40, 80, -160, 320}));
 }
