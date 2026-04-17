@@ -65,6 +65,7 @@ option(BUILD_SHARED_LIBS "Build shared library" ON)
 option(BUILD_PROGRAMS "Build extra utilities" OFF)
 option(BUILD_UNIT_TESTS "Build unit tests" OFF)
 option(ENABLE_CODE_COVERAGE "Enable LLVM source-based coverage instrumentation" OFF)
+option(ENABLE_ADDRESS_SANITIZER "Enable AddressSanitizer instrumentation" OFF)
 option(FDK_AAC_INSTALL_CMAKE_CONFIG_MODULE "Install CMake package configuration file" ON)
 option(FDK_AAC_INSTALL_PKGCONFIG_MODULE "Install pkg-config .pc file" ON)
 
@@ -78,6 +79,18 @@ if(ENABLE_CODE_COVERAGE)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${FDK_AAC_COVERAGE_FLAGS}")
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${FDK_AAC_COVERAGE_FLAGS}")
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${FDK_AAC_COVERAGE_FLAGS}")
+endif()
+
+if(ENABLE_ADDRESS_SANITIZER)
+  if(NOT (CMAKE_C_COMPILER_ID MATCHES "Clang|GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU"))
+    message(FATAL_ERROR "ENABLE_ADDRESS_SANITIZER requires Clang/AppleClang or GCC.")
+  endif()
+
+  set(FDK_AAC_ASAN_FLAGS "-fsanitize=address -fno-omit-frame-pointer")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${FDK_AAC_ASAN_FLAGS}")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${FDK_AAC_ASAN_FLAGS}")
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${FDK_AAC_ASAN_FLAGS}")
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${FDK_AAC_ASAN_FLAGS}")
 endif()
 
 # Checks
