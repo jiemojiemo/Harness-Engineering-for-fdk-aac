@@ -50,6 +50,7 @@ add_executable(fdk-aac_unit_tests
   test_pulsedata.cpp
   test_pnsparam.cpp
   test_pcm_utils.cpp
+  test_psbitdec.cpp
   test_quantize.cpp
   test_resampler.cpp
   test_rvlc.cpp

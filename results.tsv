@@ -137,3 +137,4 @@ $(git rev-parse --short HEAD)	libAACdec/src/aacdec_hcrs.cpp	skip	0.0%	12.17%	AAC
 $(git rev-parse --short HEAD)	libSBRenc/src/bit_sbr.cpp	skip	0.0%	12.17%	SBR encoder - requires encoder integration
 $(git rev-parse --short HEAD)	libAACdec/src/usacdec_acelp.cpp	skip	0.0%	12.17%	USAC decoder ACELP - requires decoder integration
 eee9c07	libAACdec/src/usacdec_fac.cpp	continue	6.58%	12.20%	covered FAC memory slot selection and gain application branches
+692ffe8	libSBRdec/src/psbitdec.cpp	continue	54.61%	12.45%	covered PS delta decode, 34-to-20 mapping, invalid mode rejection, and border handling
