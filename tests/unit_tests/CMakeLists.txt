@@ -36,6 +36,7 @@ add_executable(fdk-aac_unit_tests
   test_ldfiltbank.cpp
   test_line_pe.cpp
   test_ms_stereo.cpp
+  test_nlc_dec.cpp
   test_noisedet.cpp
   test_pre_echo_control.cpp
   test_pulsedata.cpp
