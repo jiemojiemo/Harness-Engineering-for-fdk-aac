@@ -7,7 +7,13 @@
 namespace {
 
 TEST(ChannelMapDescrTest, InitUsesDefaultTableWhenDescriptorIsNull) {
+  FDK_channelMapDescr descr = {nullptr, 77, 0};
+
   FDK_chMapDescr_init(nullptr, nullptr, 0, 1);
+
+  EXPECT_EQ(descr.pMapInfoTab, nullptr);
+  EXPECT_EQ(descr.mapInfoTabLen, 77u);
+  EXPECT_EQ(descr.fPassThrough, 0u);
 }
 
 TEST(ChannelMapDescrTest, InitUsesDefaultTableWhenCustomTableIsMissing) {

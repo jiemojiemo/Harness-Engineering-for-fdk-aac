@@ -34,6 +34,14 @@ class TempFilePath {
   std::string path_;
 };
 
+template <typename Container>
+void WriteTempFile(const TempFilePath& path, const Container& bytes) {
+  FDKFILE* writer = FDKfopen(path.c_str(), "wb");
+  ASSERT_NE(writer, nullptr);
+  EXPECT_EQ(FDKfwrite(bytes.data(), 1, bytes.size(), writer), bytes.size());
+  EXPECT_EQ(FDKfclose(writer), 0);
+}
+
 }  // namespace
 
 TEST(GenericStdsTest, AlignedAllocatorsRespectRequestedAlignment) {
@@ -260,10 +268,7 @@ TEST(GenericStdsTest, FreadELSignExtendsSigned24BitValues) {
   const std::array<unsigned char, 6> signed24 = {0x01, 0x02, 0x80, 0x03, 0x04, 0x7f};
   std::array<LONG, 2> loaded24 = {};
 
-  FDKFILE* writer = FDKfopen(path.c_str(), "wb");
-  ASSERT_NE(writer, nullptr);
-  EXPECT_EQ(FDKfwrite(signed24.data(), 1, signed24.size(), writer), signed24.size());
-  EXPECT_EQ(FDKfclose(writer), 0);
+  WriteTempFile(path, signed24);
 
   FDKFILE* reader = FDKfopen(path.c_str(), "rb");
   ASSERT_NE(reader, nullptr);
@@ -278,10 +283,7 @@ TEST(GenericStdsTest, FreadELReturnsPartialCountWhenNativeWidthReadIsShort) {
   const std::array<unsigned char, 2> bytes = {0x11, 0x22};
   std::array<unsigned char, 4> loaded = {};
 
-  FDKFILE* writer = FDKfopen(path.c_str(), "wb");
-  ASSERT_NE(writer, nullptr);
-  EXPECT_EQ(FDKfwrite(bytes.data(), 1, bytes.size(), writer), bytes.size());
-  EXPECT_EQ(FDKfclose(writer), 0);
+  WriteTempFile(path, bytes);
 
   FDKFILE* reader = FDKfopen(path.c_str(), "rb");
   ASSERT_NE(reader, nullptr);
@@ -294,10 +296,7 @@ TEST(GenericStdsTest, FreadELReturnsByteCountWhenSigned24ReadIsShort) {
   const std::array<unsigned char, 2> bytes = {0x01, 0x02};
   std::array<LONG, 1> loaded = {};
 
-  FDKFILE* writer = FDKfopen(path.c_str(), "wb");
-  ASSERT_NE(writer, nullptr);
-  EXPECT_EQ(FDKfwrite(bytes.data(), 1, bytes.size(), writer), bytes.size());
-  EXPECT_EQ(FDKfclose(writer), 0);
+  WriteTempFile(path, bytes);
 
   FDKFILE* reader = FDKfopen(path.c_str(), "rb");
   ASSERT_NE(reader, nullptr);
