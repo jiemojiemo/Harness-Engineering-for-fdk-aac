@@ -79,6 +79,7 @@ edd09e1	libAACdec/src/arm/block_arm.cpp	done	100.00%	5.90%	coverage attributed t
 edd09e1	libFDK/src/arm/scale_arm.cpp	done	100.00%	5.93%	covered positive/negative shift paths and both vectorized/tail loops in scaleValuesWithFactor
 697fdfa	libAACenc/src/transform.cpp	done	96.15%	5.95%	covered short-window exponent-consistency helper branches and strengthened low-overlap transform assertions
 b5a60d1	libDRCdec/src/drcDec_reader.cpp	continue	5.54%	7.53%	covered helper decoding and bitstream branches
+96b7b86	libSBRdec/src/env_calc.cpp	continue	2.56%	7.58%	covered sine mapping and pvc restore branches
 07f2d09	libAACenc/src/tonality.cpp	done	100.00%	5.96%	covered odd-line smoothing skip and below-threshold maximum-tonality branches
 331a2a1	libFDK/src/FDK_crc.cpp	done	100.00%	6.05%	covered CRC init lookup-selection branches plus writer and reader region completion paths
 2f79dba	libFDK/src/fft.cpp	done	98.98%	6.10%	covered FFT dispatcher lengths, wrapper entry points, and disabled-assert fallback behavior for unsupported lengths
