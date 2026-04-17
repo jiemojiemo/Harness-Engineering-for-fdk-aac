@@ -62,6 +62,7 @@ add_executable(fdk-aac_unit_tests
   test_pnsparam.cpp
   test_pcm_utils.cpp
   test_psbitdec.cpp
+  test_ps_encode.cpp
   test_psdec.cpp
   test_pvc_dec.cpp
   test_psy_configuration.cpp
