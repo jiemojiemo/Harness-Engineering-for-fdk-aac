@@ -31,9 +31,18 @@ fi
 count=$((count + 1))
 mkdir -p "$(dirname "$STATE_FILE")"
 
+coverage_result=$(
+  sqlite3 -header -column build/coverage/coverage.sqlite3 "
+    SELECT
+      SUM(CASE WHEN status IN ('done', 'skip') THEN 1 ELSE 0 END) AS done_or_skip_files,
+      COUNT(*) AS total_files
+    FROM file_coverage;"
+)
+
 if (( count < interval )); then
   printf '%s\n' "$count" > "$STATE_FILE"
   printf 'codex review hook: commit count %s/%s, skipping review\n' "$count" "$interval" >&2
+  printf '%s\n' "$coverage_result"
   printf '继续！继续！直到所有文件都处理了！不要停\n'
   exit 0
 fi
@@ -53,5 +62,6 @@ codex exec \
     -o review.md \
     2>/dev/null
 
+printf '%s\n' "$coverage_result"
 printf '继续！继续！直到所有文件都处理了！不要停\n'
 
