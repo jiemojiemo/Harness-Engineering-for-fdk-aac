@@ -12,5 +12,6 @@ c61392c	libSBRdec/src/pvc_dec.cpp	done	93.06%	17.02%	cover PVC init, decode, end
 252bee0	libSACenc/src/sacenc_vectorfunctions.cpp	done	96.81%	15.64%	cover vector math, correlation, coherence, and scaling branches
 394f62f	libDRCdec/src/drcGainDec_init.cpp	done	90.91%	15.92%	cover init paths, derived group validation, ducking, multiband, and offset overflow branches
 a836534	libSBRenc/src/nf_est.cpp	done	90.00%	16.17%	cover smoothing, qmf noise detection, init/reset error handling, and estimate branches
-PENDING	libSACdec/src/sac_smoothing.cpp	done	91.38%	17.18%	cover initialization, M1/M2 interpolation, and OPD smoothing branches
-PENDING	libSBRdec/src/psdec.cpp	continue	88.89%	17.33%	cover lifecycle, reset, hybrid handoff, and slot processing branches
+968f219	libSACdec/src/sac_smoothing.cpp	done	91.38%	17.18%	cover initialization, M1/M2 interpolation, and OPD smoothing branches
+968f219	libSBRdec/src/psdec.cpp	continue	88.89%	17.33%	cover lifecycle, reset, hybrid handoff, and slot processing branches
+PENDING	libSACdec/src/sac_dec.cpp	continue	25.00%	17.69%	cover open/close, parser context, config compare, and channel property branches
