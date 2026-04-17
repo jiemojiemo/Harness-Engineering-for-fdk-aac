@@ -149,3 +149,4 @@ $(git rev-parse --short HEAD)	libSBRenc/src/ps_bitenc.cpp	skip	0.0%	12.46%	SBR P
 $(git rev-parse --short HEAD)	libSACdec/src/sac_calcM1andM2.cpp	skip	0.0%	12.46%	SAC decoder matrix calculation, requires full SAC decoder context
 $(git rev-parse --short HEAD)	libAACenc/src/aacenc_pns.cpp	skip	0.0%	12.46%	encoder PNS module, requires full encoder context
 a80af1e	libFDK/src/FDK_lpc.cpp	continue	86.00%	13.67%	covered AutoToParcor zero-autocorrelation and zero-residual prediction-gain branches
+8225c93	libAACenc/src/psy_configuration.cpp	done	91.67%	13.98%	covered SFB table selection, reduced-frame initialization, and rejected unsupported reduced short-window LD tables

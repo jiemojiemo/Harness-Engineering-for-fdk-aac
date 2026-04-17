@@ -230,6 +230,9 @@ AAC_ENCODER_ERROR FDKaacEnc_initSfbTable(const LONG sampleRate,
           *sfbCnt = sfbInfo[i].paramLong->sfbCnt;
           break;
         case SHORT_WINDOW:
+          if (sfbInfo[i].paramShort == NULL) {
+            return AAC_ENC_INVALID_SFB_TABLE;
+          }
           sfbWidth = sfbInfo[i].paramShort->sfbWidth;
           *sfbCnt = sfbInfo[i].paramShort->sfbCnt;
           granuleLengthWindow /= TRANS_FAC;
