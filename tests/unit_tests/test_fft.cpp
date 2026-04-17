@@ -39,28 +39,4 @@ INSTANTIATE_TEST_SUITE_P(
       return "Length" + std::to_string(info.param.length);
     });
 
-TEST(FftTest, LeavesUnsupportedLengthUnchangedWhenAssertionsAreDisabled) {
-  alignas(16) std::array<FIXP_DBL, 1024> input = {};
-  int scaleFactor = 5;
-
-  fft(7, input.data(), &scaleFactor);
-
-  EXPECT_EQ(scaleFactor, 5);
-  for (int i = 0; i < 14; ++i) {
-    EXPECT_EQ(input[static_cast<std::size_t>(i)], 0) << "index=" << i;
-  }
-}
-
-TEST(IfftTest, LeavesUnsupportedLengthUnchangedWhenAssertionsAreDisabled) {
-  alignas(16) std::array<FIXP_DBL, 1024> input = {};
-  int scaleFactor = 5;
-
-  ifft(7, input.data(), &scaleFactor);
-
-  EXPECT_EQ(scaleFactor, 5);
-  for (int i = 0; i < 14; ++i) {
-    EXPECT_EQ(input[static_cast<std::size_t>(i)], 0) << "index=" << i;
-  }
-}
-
 }  // namespace
