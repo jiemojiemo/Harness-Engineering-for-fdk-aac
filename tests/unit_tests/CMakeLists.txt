@@ -60,6 +60,7 @@ add_executable(fdk-aac_unit_tests
   test_ms_stereo.cpp
   test_metadata_compressor.cpp
   test_metadata_main.cpp
+  test_mh_det.cpp
   test_nlc_dec.cpp
   test_noisedet.cpp
   test_nf_est.cpp
