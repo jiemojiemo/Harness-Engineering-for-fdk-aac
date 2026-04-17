@@ -19,6 +19,7 @@ add_executable(fdk-aac_unit_tests
   test_FDK_trigFcts.cpp
   test_fft.cpp
   test_aac_ram.cpp
+  test_aacdecoder.cpp
   test_aacdec_hcr.cpp
   test_aacdec_hcr_bit.cpp
   test_aacdec_pns.cpp
