@@ -39,6 +39,7 @@ add_executable(fdk-aac_unit_tests
   test_resampler.cpp
   test_rvlcbit.cpp
   test_sac_qmf.cpp
+  test_sacenc_delay.cpp
   test_sbr_ram.cpp
   test_sbr_misc.cpp
   test_sacenc_vectorfunctions.cpp
