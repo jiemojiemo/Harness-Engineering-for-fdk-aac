@@ -105,6 +105,8 @@ e7044d2	libMpegTPDec/include/tp_data.h	done	96.67%	6.97%	covered sampling-rate i
 6eaa09a	libSYS/src/genericStds.cpp	continue	50.00%	7.14%	split broad wrapper tests, strengthened assertions, and covered stdio/string helpers plus short read branches; remaining gaps are big-endian and allocation-failure paths
 b5355d7	libSYS/src/genericStds.cpp	continue	53.12%	7.14%	covered zero-request alignment fallback and fixed aligned allocator semantics to honor requested alignment
 7046bff	libSYS/src/genericStds.cpp	done	93.75%	11.79%	covered stdin wrapper and extracted endian helpers; remaining gaps are allocator failure paths that are not host-deterministic
+3b9ffde	libAACenc/src/bandwidth.cpp	continue	0.00%	11.79%	baseline
+2b7eeff	libAACenc/src/bandwidth.cpp	continue	67.90%	11.83%	covered VBR, CBR, LD table selection, fallback, and unsupported mode handling
 6b7b1f2	libSACenc/src/sacenc_filter.cpp	skip	85.00%	7.14%	remaining uncovered branch is the allocator failure bail-out path, which is not actionable under the current unit test environment
 6b7b1f2	libSYS/src/syslib_channelMapDescr.cpp	continue	7.14%	7.28%	baseline
 6b7b1f2	libSYS/src/syslib_channelMapDescr.cpp	done	94.64%	7.29%	covered descriptor initialization, validation, pass-through, fallback, and large-map branch paths
