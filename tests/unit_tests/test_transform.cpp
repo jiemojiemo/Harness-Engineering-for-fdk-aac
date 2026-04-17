@@ -16,6 +16,12 @@ bool AllZeroPrefix(const std::array<FIXP_DBL, N> &values, size_t count) {
 }
 
 template <size_t N>
+bool AnyNonZero(const std::array<FIXP_DBL, N> &values) {
+  return std::any_of(values.begin(), values.end(),
+                     [](FIXP_DBL value) { return value != (FIXP_DBL)0; });
+}
+
+template <size_t N>
 bool AllEqual(const std::array<INT, N> &values) {
   return std::adjacent_find(values.begin(), values.end(),
                             std::not_equal_to<INT>()) == values.end();
@@ -92,6 +98,8 @@ TEST(FDKaacEncTransformRealTest, AcceptsShortWindowWithLowOverlapShape) {
       &prevWindowShape, &fixture.state, 1024, &mdctDataE, 0);
 
   EXPECT_EQ(result, 0);
+  EXPECT_EQ(prevWindowShape, LOL_WINDOW);
+  EXPECT_TRUE(AnyNonZero(mdctData));
 }
 
 TEST(FDKaacEncTransformRealTest, AcceptsStopWindowWithLowOverlapShape) {
