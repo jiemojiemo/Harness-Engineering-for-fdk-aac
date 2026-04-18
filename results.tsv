@@ -23,3 +23,4 @@ a1f435b	libAACenc/src/aacenc_lib.cpp	continue	41.42%	28.99%	cover public encoder
 ae9044d	libAACdec/src/aacdecoder_lib.cpp	continue	27.69%	30.44%	cover public decoder lifecycle config raw box fill setparam conceal drc and lib info branches
 25ef5fe	libFDK/src/FDK_qmf_domain.cpp	continue	51.23%	30.93%	cover qmf domain requested config allocation clear slot overlap workbuffer and hbe branches
 c996e03	libDRCdec/src/drcDec_reader.cpp	continue	21.08%	31.28%	cover drc reader gain sequence config channel layout loudness parser and method branches
+2a15a01	libSBRdec/src/sbrdecoder.cpp	continue	24.54%	31.75%	cover sbr decoder frontend helpers lifecycle params drc and delay branches
