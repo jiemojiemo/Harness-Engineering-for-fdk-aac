@@ -31,3 +31,4 @@ be8f023	libSBRenc/src/env_est.cpp	continue	30.15%	33.11%	cover env est tonality 
 f112ca6	libAACdec/src/usacdec_fac.cpp	continue	15.79%	33.37%	cover FAC read gain avq failure synthesis filter and fac signal branches
 48a97ba	libAACdec/src/usacdec_lpd.cpp	continue	16.98%	33.50%	cover LPD ALFD LPC-to-MDCT energy and pitch helper branches
 b913ecc	libAACenc/src/bitenc.cpp	continue	39.37%	33.93%	cover bitenc scalefactor ms tns gain pulse and extension payload branches
+9eaa5e8	libAACdec/src/rvlc.cpp	continue	43.00%	34.35%	cover RVLC codeword escape init directional decode and final detection branches
