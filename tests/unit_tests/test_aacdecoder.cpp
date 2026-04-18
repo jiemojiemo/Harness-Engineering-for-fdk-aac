@@ -49,6 +49,24 @@ FDK_BITSTREAM MakeReader(const std::array<UCHAR, 8> &buffer, UINT validBits) {
   return reader;
 }
 
+struct BitWriter {
+  std::array<UCHAR, 32> buffer = {};
+  FDK_BITSTREAM writer = {};
+
+  BitWriter() {
+    FDKinitBitStream(&writer, buffer.data(), buffer.size(), 0, BS_WRITER);
+  }
+
+  void Write(UINT value, UINT bits) { FDKwriteBits(&writer, value, bits); }
+
+  FDK_BITSTREAM Reader() {
+    FDK_BITSTREAM reader = {};
+    FDKinitBitStream(&reader, buffer.data(), buffer.size(),
+                     FDKgetValidBits(&writer), BS_READER);
+    return reader;
+  }
+};
+
 class CoreAacDecoderTest : public ::testing::Test {
  protected:
   void SetUp() override { decoder_ = CAacDecoder_Open(TT_MP4_RAW); }
@@ -201,6 +219,221 @@ TEST(AacDecoderAncDataParseTest, ReportsCapacityErrorsAndSkipsInput) {
   EXPECT_EQ(CAacDecoder_AncDataParse(&ancData, &reader, 1),
             AAC_DEC_TOO_MANY_ANC_ELEMENTS);
   EXPECT_EQ(ancData.nrElements, 7);
+  EXPECT_EQ(FDKgetValidBits(&reader), 0U);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsCountsWithoutExtensionType) {
+  AAC_DECODER_INSTANCE decoder = {};
+  std::array<UCHAR, 8> bytes = {};
+  FDK_BITSTREAM reader = MakeReader(bytes, 0);
+  int count = 3;
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+  EXPECT_EQ(count, 3);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsCountsBeyondAvailableBits) {
+  AAC_DECODER_INSTANCE decoder = {};
+  std::array<UCHAR, 8> bytes = {0x10};
+  FDK_BITSTREAM reader = MakeReader(bytes, 4);
+  int count = 8;
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_DECODE_FRAME_ERROR);
+  EXPECT_EQ(count, 8);
+}
+
+TEST(AacDecoderExtPayloadParseTest, AcceptsFillDataPattern) {
+  AAC_DECODER_INSTANCE decoder = {};
+  BitWriter bits;
+  bits.Write(EXT_FILL_DATA, 4);
+  bits.Write(0, 4);
+  bits.Write(0xa5, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
+  EXPECT_EQ(FDKgetValidBits(&reader), 0U);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsInvalidFillDataPattern) {
+  AAC_DECODER_INSTANCE decoder = {};
+  BitWriter bits;
+  bits.Write(EXT_FILL_DATA, 4);
+  bits.Write(1, 4);
+  bits.Write(0xa5, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+  EXPECT_GT(count, 0);
+}
+
+TEST(AacDecoderExtPayloadParseTest, FillElementErrorSkipsRemainingPayload) {
+  AAC_DECODER_INSTANCE decoder = {};
+  BitWriter bits;
+  bits.Write(EXT_FILL_DATA, 4);
+  bits.Write(0, 4);
+  bits.Write(0, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 1);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
+  EXPECT_EQ(FDKgetValidBits(&reader), 0U);
+}
+
+TEST(AacDecoderExtPayloadParseTest, CopiesDataElementAncillaryBytes) {
+  AAC_DECODER_INSTANCE decoder = {};
+  std::array<UCHAR, 4> out = {};
+  ASSERT_EQ(CAacDecoder_AncDataInit(&decoder.ancData, out.data(), out.size()),
+            AAC_DEC_OK);
+  BitWriter bits;
+  bits.Write(EXT_DATA_ELEMENT, 4);
+  bits.Write(0, 4);
+  bits.Write(2, 8);
+  bits.Write(0x12, 8);
+  bits.Write(0x34, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
+  EXPECT_EQ(decoder.ancData.nrElements, 1);
+  EXPECT_EQ(decoder.ancData.offset[1], 2);
+  EXPECT_EQ(out[0], 0x12);
+  EXPECT_EQ(out[1], 0x34);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsUnsupportedDataElementVersion) {
+  AAC_DECODER_INSTANCE decoder = {};
+  BitWriter bits;
+  bits.Write(EXT_DATA_ELEMENT, 4);
+  bits.Write(1, 4);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsNestedDataLengthPayload) {
+  AAC_DECODER_INSTANCE decoder = {};
+  decoder.flags[0] = AC_ER;
+  BitWriter bits;
+  bits.Write(EXT_DATA_LENGTH, 4);
+  bits.Write(1, 4);
+  bits.Write(EXT_DATA_LENGTH, 4);
+  bits.Write(0, 4);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+}
+
+TEST(AacDecoderExtPayloadParseTest, ParsesDataLengthWrappedFillPayload) {
+  AAC_DECODER_INSTANCE decoder = {};
+  decoder.flags[0] = AC_ER;
+  BitWriter bits;
+  bits.Write(EXT_DATA_LENGTH, 4);
+  bits.Write(1, 4);
+  bits.Write(EXT_FIL, 4);
+  bits.Write(0, 4);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
+  EXPECT_EQ(FDKgetValidBits(&reader), 0U);
+}
+
+TEST(AacDecoderExtPayloadParseTest, EldSbrPayloadFallsBackToFillSkip) {
+  AAC_DECODER_INSTANCE decoder = {};
+  decoder.flags[0] = AC_ELD;
+  BitWriter bits;
+  bits.Write(EXT_SBR_DATA, 4);
+  bits.Write(0xab, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
+  EXPECT_EQ(FDKgetValidBits(&reader), 0U);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsSbrPayloadAfterNonChannelElement) {
+  AAC_DECODER_INSTANCE decoder = {};
+  BitWriter bits;
+  bits.Write(EXT_SBR_DATA, 4);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+}
+
+TEST(AacDecoderExtPayloadParseTest, RejectsMpsPayloadWhenPsIsPresent) {
+  AAC_DECODER_INSTANCE decoder = {};
+  decoder.flags[0] = AC_PS_PRESENT;
+  BitWriter bits;
+  bits.Write(EXT_SAC_DATA, 4);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_PARSE_ERROR);
+}
+
+TEST(AacDecoderExtPayloadParseTest, SkipsDisabledMpsPayload) {
+  AAC_DECODER_INSTANCE decoder = {};
+  decoder.mpsEnableUser = 0;
+  decoder.mpsEnableCurr = 0;
+  decoder.streamInfo.aacSampleRate = 48000;
+  decoder.streamInfo.aacSamplesPerFrame = 1024;
+  BitWriter bits;
+  bits.Write(EXT_SAC_DATA, 4);
+  bits.Write(0xff, 8);
+  FDK_BITSTREAM reader = bits.Reader();
+  int count = FDKgetValidBits(&reader);
+
+  const AAC_DECODER_ERROR result =
+      CAacDecoder_ExtPayloadParse(&decoder, &reader, &count, ID_END, 0, 0);
+
+  EXPECT_EQ(result, AAC_DEC_OK);
+  EXPECT_EQ(count, 0);
   EXPECT_EQ(FDKgetValidBits(&reader), 0U);
 }
 
