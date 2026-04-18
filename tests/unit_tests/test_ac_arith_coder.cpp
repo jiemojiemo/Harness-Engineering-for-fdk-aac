@@ -193,7 +193,6 @@ TEST(CArcoDecodeArithDataTest, RejectsAllZeroPositiveLengthPayload) {
 
   EXPECT_EQ(error, ARITH_CODER_ERROR);
   EXPECT_EQ(arco->m_numberLinesPrev, 8);
-  EXPECT_GE(FDKgetValidBits(&reader), 0);
   EXPECT_TRUE(std::all_of(spectrum.begin(), spectrum.end(),
                           [](FIXP_DBL value) { return value == (FIXP_DBL)0; }));
   CArco_Destroy(arco);

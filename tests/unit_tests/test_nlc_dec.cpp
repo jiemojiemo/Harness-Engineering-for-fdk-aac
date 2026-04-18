@@ -235,9 +235,8 @@ TEST(NlcDecHelpersTest, RestoresSymmetricPairWithSignAndSwapBits) {
   EXPECT_EQ(data[1], -3);
 }
 
-TEST(NlcDecHelpersTest, DecodesFrequencyAndTimeDifferences) {
+TEST(NlcDecHelpersTest, DecodesFrequencyDifferences) {
   const SCHAR diffData[4] = {3, -1, 2, 0};
-  const SCHAR previous[4] = {10, 10, 10, 10};
   SCHAR outData[4] = {};
 
   diff_freq_decode(diffData, outData, 4);
@@ -245,12 +244,24 @@ TEST(NlcDecHelpersTest, DecodesFrequencyAndTimeDifferences) {
   EXPECT_EQ(outData[1], 2);
   EXPECT_EQ(outData[2], 4);
   EXPECT_EQ(outData[3], 4);
+}
+
+TEST(NlcDecHelpersTest, DecodesBackwardTimeDifferences) {
+  const SCHAR diffData[4] = {3, -1, 2, 0};
+  const SCHAR previous[4] = {10, 10, 10, 10};
+  SCHAR outData[4] = {};
 
   diff_time_decode_backwards(previous, diffData, outData, 1, 4);
   EXPECT_EQ(outData[0], 3);
   EXPECT_EQ(outData[1], 9);
   EXPECT_EQ(outData[2], 12);
   EXPECT_EQ(outData[3], 10);
+}
+
+TEST(NlcDecHelpersTest, DecodesForwardTimeDifferences) {
+  const SCHAR diffData[4] = {3, -1, 2, 0};
+  const SCHAR previous[4] = {10, 10, 10, 10};
+  SCHAR outData[4] = {};
 
   diff_time_decode_forwards(previous, diffData, outData, 1, 4);
   EXPECT_EQ(outData[0], 3);

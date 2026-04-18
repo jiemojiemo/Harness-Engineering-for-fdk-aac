@@ -398,7 +398,7 @@ TEST(EnvExtrCheckFrameInfoTest, RejectsInvalidEnvelopeAndNoiseRelationships) {
   EXPECT_EQ(checkFrameInfo(&info, 8, 6, 2), 0);
 }
 
-TEST(EnvExtrPvcEnvelopeTest, ReusesPreviousIdAndRejectsOverlongGrid) {
+TEST(EnvExtrPvcEnvelopeTest, ReusesPreviousIdForVariableGrid) {
   SBR_HEADER_DATA header = {};
   header.pvcIDprev = 77;
   SBR_FRAME_DATA frame = {};
@@ -416,7 +416,11 @@ TEST(EnvExtrPvcEnvelopeTest, ReusesPreviousIdAndRejectsOverlongGrid) {
   EXPECT_EQ(frame.pvcID[PVC_NTIMESLOT - 1], 77);
   EXPECT_EQ(header.pvcIDprev, 77);
   EXPECT_EQ(frame.iTESactive, 0);
+}
 
+TEST(EnvExtrPvcEnvelopeTest, RejectsOverlongVariableGrid) {
+  SBR_HEADER_DATA header = {};
+  SBR_FRAME_DATA frame = {};
   BitstreamHarness invalidHarness;
   invalidHarness.Write(3, PVC_DIVMODE_BITS);
   invalidHarness.Write(0, 1);
@@ -482,7 +486,7 @@ TEST(EnvExtrEnvelopeDataTest, ReadsBalanceEnvelopeAndUsacInterTesFlags) {
   EXPECT_EQ(frame.interTempShapeMode[1], 0);
 }
 
-TEST(EnvExtrFrameInfoTest, ExtractsFixVarAndVarFixGrids) {
+TEST(EnvExtrFrameInfoTest, ExtractsFixVarGrid) {
   SBR_HEADER_DATA header = {};
   header.numberTimeSlots = 16;
   SBR_FRAME_DATA frame = {};
@@ -507,7 +511,12 @@ TEST(EnvExtrFrameInfoTest, ExtractsFixVarAndVarFixGrids) {
   EXPECT_EQ(frame.frameInfo.tranEnv, 1);
   EXPECT_EQ(frame.frameInfo.freqRes[0], 0);
   EXPECT_EQ(frame.frameInfo.freqRes[1], 1);
+}
 
+TEST(EnvExtrFrameInfoTest, ExtractsVarFixGrid) {
+  SBR_HEADER_DATA header = {};
+  header.numberTimeSlots = 16;
+  SBR_FRAME_DATA frame = {};
   BitstreamHarness varFix;
   varFix.Write(2, 2);
   varFix.Write(1, 2);
@@ -531,7 +540,7 @@ TEST(EnvExtrFrameInfoTest, ExtractsFixVarAndVarFixGrids) {
   EXPECT_EQ(frame.frameInfo.freqRes[1], 1);
 }
 
-TEST(EnvExtrFrameInfoTest, ExtractsVarVarGridAndRejectsInvalidLowDelayGrid) {
+TEST(EnvExtrFrameInfoTest, ExtractsVarVarGrid) {
   SBR_HEADER_DATA header = {};
   header.numberTimeSlots = 16;
   SBR_FRAME_DATA frame = {};
@@ -559,8 +568,12 @@ TEST(EnvExtrFrameInfoTest, ExtractsVarVarGridAndRejectsInvalidLowDelayGrid) {
   EXPECT_EQ(frame.frameInfo.borders[2], 15);
   EXPECT_EQ(frame.frameInfo.borders[3], 17);
   EXPECT_EQ(frame.frameInfo.tranEnv, 2);
+}
 
+TEST(EnvExtrFrameInfoTest, RejectsInvalidLowDelayGrid) {
+  SBR_HEADER_DATA header = {};
   header.numberTimeSlots = 15;
+  SBR_FRAME_DATA frame = {};
   BitstreamHarness invalidLowDelay;
   invalidLowDelay.Write(1, 1);
   invalidLowDelay.Write(15, 4);
@@ -571,7 +584,7 @@ TEST(EnvExtrFrameInfoTest, ExtractsVarVarGridAndRejectsInvalidLowDelayGrid) {
             0);
 }
 
-TEST(EnvExtrPvcFrameInfoTest, HandlesValidAndReservedVariableLengths) {
+TEST(EnvExtrPvcFrameInfoTest, HandlesValidVariableLengthFrame) {
   SBR_HEADER_DATA header = {};
   header.bs_info.pvc_mode = 1;
   SBR_FRAME_DATA frame = {};
@@ -596,7 +609,13 @@ TEST(EnvExtrPvcFrameInfoTest, HandlesValidAndReservedVariableLengths) {
   EXPECT_EQ(frame.frameInfo.pvcBorders[0], 2);
   EXPECT_EQ(frame.frameInfo.pvcBorders[1], 5);
   EXPECT_EQ(frame.frameInfo.pvcBorders[2], 16);
+}
 
+TEST(EnvExtrPvcFrameInfoTest, RejectsReservedVariableLength) {
+  SBR_HEADER_DATA header = {};
+  header.bs_info.pvc_mode = 1;
+  SBR_FRAME_DATA frame = {};
+  SBR_PREV_FRAME_DATA prev = {};
   BitstreamHarness reserved;
   reserved.Write(0, 4);
   reserved.Write(1, 1);
