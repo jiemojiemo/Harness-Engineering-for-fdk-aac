@@ -41,3 +41,4 @@ a797760	libAACdec/src/aacdec_hcr.cpp	continue	20.00%	34.46%	cover HCR long-block
 6f0ebce	libAACenc/src/mps_main.cpp	continue	55.88%	35.81%	cover MPS encoder lifecycle bitrate init validation and lib info branches
 73c1cf6	libAACenc/src/qc_main.cpp	continue	22.82%	35.94%	cover QC frame length padding fill-bit reservoir and SFB max helpers
 0a90a4f	libSBRenc/src/ps_main.cpp	continue	38.37%	36.05%	cover PS encoder lifecycle init validation and bitstream data branches
+145a39b	libAACdec/src/aacdec_drc.cpp	continue	19.44%	36.15%	cover AAC DRC init channel metadata and parameter validation branches

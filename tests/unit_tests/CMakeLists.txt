@@ -26,6 +26,7 @@ add_executable(fdk-aac_unit_tests
   test_mps_main.cpp
   test_aacdecoder.cpp
   test_aacdecoder_lib.cpp
+  test_aacdec_drc.cpp
   test_aacdec_hcr.cpp
   test_aacdec_hcr_bit.cpp
   test_aacdec_pns.cpp
