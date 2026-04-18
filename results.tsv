@@ -37,3 +37,4 @@ a797760	libAACdec/src/aacdec_hcr.cpp	continue	20.00%	34.46%	cover HCR long-block
 0382c3a	libAACdec/src/aacdecoder.cpp	continue	15.00%	34.62%	cover aacdecoder extension payload parsing error and skip branches
 3e9c5dc	libAACenc/src/sf_estim.cpp	continue	25.13%	34.78%	cover scale-factor relevant-line PE diff and active-band estimation branches
 9ac87a4	libSBRenc/src/sbr_encoder.cpp	continue	21.29%	35.04%	cover SBR encoder bitrate limits header state delay buffer and lib info branches
+86abb4a	libSACenc/src/sacenc_dmx_tdom_enh.cpp	continue	64.47%	35.17%	cover enhanced time-domain downmix lifecycle init validation and apply branches
