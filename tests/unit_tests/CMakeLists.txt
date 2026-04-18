@@ -14,6 +14,7 @@ add_executable(fdk-aac_unit_tests
   test_FDK_crc.cpp
   test_FDK_core.cpp
   test_FDK_delay.cpp
+  test_FDK_qmf_domain.cpp
   test_genericStds.cpp
   test_FDK_matrixCalloc.cpp
   test_FDK_tools_rom.cpp
