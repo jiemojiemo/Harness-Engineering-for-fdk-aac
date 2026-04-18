@@ -29,3 +29,4 @@ cb21291	libAACdec/src/conceal.cpp	continue	60.67%	32.82%	cover conceal init para
 be8f023	libSBRenc/src/env_est.cpp	continue	30.15%	33.11%	cover env est tonality qmf energy noise quant coupling and lowering branches
 4d86d26	libAACdec/src/aacdecoder.cpp	continue	11.16%	33.32%	cover aacdecoder element channels anc data parsing pce tag validation stream info flags and crossfade branches
 f112ca6	libAACdec/src/usacdec_fac.cpp	continue	15.79%	33.37%	cover FAC read gain avq failure synthesis filter and fac signal branches
+48a97ba	libAACdec/src/usacdec_lpd.cpp	continue	16.98%	33.50%	cover LPD ALFD LPC-to-MDCT energy and pitch helper branches
