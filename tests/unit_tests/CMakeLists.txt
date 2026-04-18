@@ -23,6 +23,7 @@ add_executable(fdk-aac_unit_tests
   test_aac_ram.cpp
   test_aacenc.cpp
   test_aacenc_lib.cpp
+  test_mps_main.cpp
   test_aacdecoder.cpp
   test_aacdecoder_lib.cpp
   test_aacdec_hcr.cpp
