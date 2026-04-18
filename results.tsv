@@ -35,3 +35,4 @@ b913ecc	libAACenc/src/bitenc.cpp	continue	39.37%	33.93%	cover bitenc scalefactor
 3a96b39	libSBRdec/src/sbr_dec.cpp	continue	14.04%	34.38%	cover SBR harmonic copy parity bounds chunking and decoder buffer cleanup branches
 a797760	libAACdec/src/aacdec_hcr.cpp	continue	20.00%	34.46%	cover HCR long-block init validation and virtual codebook normalization branches
 0382c3a	libAACdec/src/aacdecoder.cpp	continue	15.00%	34.62%	cover aacdecoder extension payload parsing error and skip branches
+3e9c5dc	libAACenc/src/sf_estim.cpp	continue	25.13%	34.78%	cover scale-factor relevant-line PE diff and active-band estimation branches
