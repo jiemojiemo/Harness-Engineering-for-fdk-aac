@@ -83,6 +83,7 @@ add_executable(fdk-aac_unit_tests
   test_pvc_dec.cpp
   test_psy_configuration.cpp
   test_quantize.cpp
+  test_qc_main.cpp
   test_resampler.cpp
   test_rvlc.cpp
   test_rvlcconceal.cpp
