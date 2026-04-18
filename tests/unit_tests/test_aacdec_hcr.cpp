@@ -37,6 +37,31 @@ struct HcrReadHarness {
   HcrReadHarness() { channel.pDynData = &dynamic; }
 };
 
+FDK_BITSTREAM MakeEmptyReader(std::array<UCHAR, 1> *buffer) {
+  FDK_BITSTREAM reader;
+  FDKinitBitStream(&reader, buffer->data(), buffer->size(), 0, BS_READER);
+  return reader;
+}
+
+struct HcrInitHarness {
+  CAacDecoderChannelInfo channel = {};
+  CAacDecoderDynamicData dynamic = {};
+  CErHcrInfo hcr = {};
+  SamplingRateInfo samplingRateInfo = {};
+  std::array<FIXP_DBL, 1024> spectrum = {};
+  std::array<UCHAR, 1> buffer = {};
+
+  HcrInitHarness() {
+    channel.pDynData = &dynamic;
+    channel.pSpectralCoefficient = spectrum.data();
+    channel.icsInfo.WindowSequence = BLOCK_LONG;
+    channel.icsInfo.WindowGroups = 1;
+    channel.icsInfo.WindowGroupLength[0] = 1;
+  }
+
+  FDK_BITSTREAM Reader() { return MakeEmptyReader(&buffer); }
+};
+
 }  // namespace
 
 TEST(CHcrReadTest, StoresValidLengthsForSingleChannelElements) {
@@ -131,6 +156,80 @@ TEST(HcrErrorDetectorTest, LengthCheckRejectsLongestCodewordAboveDataLength) {
   errDetectorInHcrLengths(22, 21, &errorWord);
 
   EXPECT_EQ(errorWord, HCR_SI_LENGTHS_FAILURE);
+}
+
+TEST(HcrErrorDetectorTest, LengthCheckAcceptsEqualLengths) {
+  UINT errorWord = 0;
+
+  errDetectorInHcrLengths(22, 22, &errorWord);
+
+  EXPECT_EQ(errorWord, 0U);
+}
+
+TEST(HcrInitTest, LongBlockCopiesSideInfoAndNormalizesVirtualCodebooks) {
+  HcrInitHarness harness;
+  harness.dynamic.specificTo.aac.lenOfReorderedSpectralData = 24;
+  harness.dynamic.specificTo.aac.lenOfLongestCodeword = 12;
+  harness.dynamic.specificTo.aac.numberSection = 4;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[0] = ESCBOOK;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[1] = NOISE_HCB;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[2] = INTENSITY_HCB;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[3] = INTENSITY_HCB2;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[0] = 4;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[1] = 8;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[2] = 12;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[3] = 16;
+  FDK_BITSTREAM reader = harness.Reader();
+
+  const UINT error =
+      HcrInit_for_test(&harness.hcr, &harness.channel,
+                       &harness.samplingRateInfo, &reader);
+
+  EXPECT_EQ(error, 0U);
+  EXPECT_EQ(harness.hcr.decInOut.lengthOfReorderedSpectralData, 24);
+  EXPECT_EQ(harness.hcr.decInOut.lengthOfLongestCodeword, 12);
+  EXPECT_EQ(harness.hcr.decInOut.numSection, 4);
+  EXPECT_EQ(harness.hcr.decInOut.pQuantizedSpectralCoefficientsBase,
+            harness.spectrum.data());
+  EXPECT_EQ(harness.dynamic.specificTo.aac.aCodeBooks4Hcr[0], ESCBOOK);
+  EXPECT_EQ(harness.dynamic.specificTo.aac.aCodeBooks4Hcr[1], ZERO_HCB);
+  EXPECT_EQ(harness.dynamic.specificTo.aac.aCodeBooks4Hcr[2], ZERO_HCB);
+  EXPECT_EQ(harness.dynamic.specificTo.aac.aCodeBooks4Hcr[3], ZERO_HCB);
+}
+
+TEST(HcrInitTest, LongBlockRejectsInvalidSectionCountBeforeScanningSections) {
+  HcrInitHarness harness;
+  harness.dynamic.specificTo.aac.lenOfReorderedSpectralData = 8;
+  harness.dynamic.specificTo.aac.lenOfLongestCodeword = 4;
+  harness.dynamic.specificTo.aac.numberSection = 0;
+  FDK_BITSTREAM reader = harness.Reader();
+
+  const UINT error =
+      HcrInit_for_test(&harness.hcr, &harness.channel,
+                       &harness.samplingRateInfo, &reader);
+
+  EXPECT_EQ(error, (UINT)NUM_SECT_OUT_OF_RANGE_LONG_BLOCK);
+  EXPECT_EQ(harness.hcr.decInOut.numSection, 0);
+}
+
+TEST(HcrInitTest, LongBlockAccumulatesLengthCodebookAndLineErrors) {
+  HcrInitHarness harness;
+  harness.dynamic.specificTo.aac.lenOfReorderedSpectralData = 5;
+  harness.dynamic.specificTo.aac.lenOfLongestCodeword = 6;
+  harness.dynamic.specificTo.aac.numberSection = 2;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[0] = BOOKSCL;
+  harness.dynamic.specificTo.aac.aCodeBooks4Hcr[1] = MAX_CB_CHECK;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[0] = 0;
+  harness.dynamic.specificTo.aac.aNumLineInSec4Hcr[1] = 1025;
+  FDK_BITSTREAM reader = harness.Reader();
+
+  const UINT error =
+      HcrInit_for_test(&harness.hcr, &harness.channel,
+                       &harness.samplingRateInfo, &reader);
+
+  EXPECT_EQ(error, (UINT)(HCR_SI_LENGTHS_FAILURE |
+                          CB_OUT_OF_RANGE_LONG_BLOCK |
+                          LINE_IN_SECT_OUT_OF_RANGE_LONG_BLOCK));
 }
 
 TEST(HcrMuteErroneousLinesTest, MutesOnlyInvalidSpectralValues) {

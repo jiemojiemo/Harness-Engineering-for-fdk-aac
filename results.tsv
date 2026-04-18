@@ -33,3 +33,4 @@ f112ca6	libAACdec/src/usacdec_fac.cpp	continue	15.79%	33.37%	cover FAC read gain
 b913ecc	libAACenc/src/bitenc.cpp	continue	39.37%	33.93%	cover bitenc scalefactor ms tns gain pulse and extension payload branches
 9eaa5e8	libAACdec/src/rvlc.cpp	continue	43.00%	34.35%	cover RVLC codeword escape init directional decode and final detection branches
 3a96b39	libSBRdec/src/sbr_dec.cpp	continue	14.04%	34.38%	cover SBR harmonic copy parity bounds chunking and decoder buffer cleanup branches
+a797760	libAACdec/src/aacdec_hcr.cpp	continue	20.00%	34.46%	cover HCR long-block init validation and virtual codebook normalization branches
