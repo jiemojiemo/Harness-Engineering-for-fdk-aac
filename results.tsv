@@ -46,3 +46,4 @@ ec09fa9	libMpegTPDec/src/tpdec_lib.cpp	continue	25.16%	36.40%	cover transport de
 68da170	libArithCoding/src/ac_arith_coder.cpp	continue	45.00%	36.53%	cover arithmetic helper scaling history remap probability lookup and positive payload error branches
 00c413c	libSBRdec/src/sbr_dec.cpp	continue	18.15%	36.57%	cover SBR decoder create lifecycle unsupported timeslots and harmonic buffer allocation branches
 484e2d0	libFDK/src/nlc_dec.cpp	continue	22.58%	36.66%	cover NLC PCM quantizer variants symmetry restore diff decode and LSB attach branches
+9b5af60	libSBRdec/src/env_extr.cpp	continue	46.60%	37.15%	cover SBR envelope extractor header parsing harmonic flags direction noise PVC and grid branches
