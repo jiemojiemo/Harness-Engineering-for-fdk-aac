@@ -28,3 +28,4 @@ c996e03	libDRCdec/src/drcDec_reader.cpp	continue	21.08%	31.28%	cover drc reader 
 cb21291	libAACdec/src/conceal.cpp	continue	60.67%	32.82%	cover conceal init params store state fading and td noise branches
 be8f023	libSBRenc/src/env_est.cpp	continue	30.15%	33.11%	cover env est tonality qmf energy noise quant coupling and lowering branches
 4d86d26	libAACdec/src/aacdecoder.cpp	continue	11.16%	33.32%	cover aacdecoder element channels anc data parsing pce tag validation stream info flags and crossfade branches
+f112ca6	libAACdec/src/usacdec_fac.cpp	continue	15.79%	33.37%	cover FAC read gain avq failure synthesis filter and fac signal branches
