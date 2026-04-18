@@ -101,6 +101,7 @@ add_executable(fdk-aac_unit_tests
   test_sacenc_framewindowing.cpp
   test_sacenc_nlc_enc.cpp
   test_sbr_ram.cpp
+  test_sbr_encoder.cpp
   test_sbr_misc.cpp
   test_ton_corr.cpp
   test_sbr_dec.cpp
