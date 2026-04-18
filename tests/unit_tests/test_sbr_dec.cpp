@@ -32,6 +32,45 @@ struct QmfGrid {
   }
 };
 
+SBR_HEADER_DATA MakeSbrDecHeader(int numberTimeSlots = 16,
+                                 int timeStep = 4) {
+  SBR_HEADER_DATA header = {};
+  header.numberTimeSlots = numberTimeSlots;
+  header.numberOfAnalysisBands = 32;
+  header.timeStep = timeStep;
+  header.sbrProcSmplRate = 44100;
+  header.bs_data.limiterBands = 2;
+  header.freqBandData.lowSubband = 12;
+  header.freqBandData.highSubband = 30;
+  header.freqBandData.ov_highSubband = 30;
+  header.freqBandData.numMaster = 4;
+  header.freqBandData.nNfb = 2;
+  header.freqBandData.nInvfBands = 2;
+  header.freqBandData.v_k_master[0] = 10;
+  header.freqBandData.v_k_master[1] = 14;
+  header.freqBandData.v_k_master[2] = 18;
+  header.freqBandData.v_k_master[3] = 22;
+  header.freqBandData.v_k_master[4] = 30;
+  header.freqBandData.freqBandTableNoise[0] = 12;
+  header.freqBandData.freqBandTableNoise[1] = 18;
+  header.freqBandData.freqBandTableNoise[2] = 30;
+  header.freqBandData.freqBandTableLo[0] = 12;
+  header.freqBandData.freqBandTableLo[1] = 18;
+  header.freqBandData.freqBandTableLo[2] = 30;
+  header.freqBandData.freqBandTableHi[0] = 12;
+  header.freqBandData.freqBandTableHi[1] = 14;
+  header.freqBandData.freqBandTableHi[2] = 18;
+  header.freqBandData.freqBandTableHi[3] = 22;
+  header.freqBandData.freqBandTableHi[4] = 30;
+  header.freqBandData.freqBandTable[0] =
+      header.freqBandData.freqBandTableLo;
+  header.freqBandData.freqBandTable[1] =
+      header.freqBandData.freqBandTableHi;
+  header.freqBandData.nSfb[0] = 2;
+  header.freqBandData.nSfb[1] = 4;
+  return header;
+}
+
 }  // namespace
 
 TEST(SbrDecCopyHarmonicSpectrumTest,
@@ -136,6 +175,64 @@ TEST(DeleteSbrDecTest, FreesAllocatedHbeBuffers) {
   ASSERT_NE(channel.SbrDec.hQmfHBESlotsImag, nullptr);
   ASSERT_NE(channel.SbrDec.codecQMFBufferReal, nullptr);
   ASSERT_NE(channel.SbrDec.codecQMFBufferImag, nullptr);
+
+  EXPECT_EQ(deleteSbrDec_for_test(&channel), 0);
+  EXPECT_EQ(channel.SbrDec.tmp_memory, nullptr);
+  EXPECT_EQ(channel.SbrDec.hQmfHBESlotsImag, nullptr);
+  EXPECT_EQ(channel.SbrDec.codecQMFBufferReal, nullptr);
+  EXPECT_EQ(channel.SbrDec.codecQMFBufferImag, nullptr);
+}
+
+TEST(CreateSbrDecTest, InitializesSecondaryLegacyChannelWithSharedTables) {
+  SBR_CHANNEL channel = {};
+  SBR_HEADER_DATA header = MakeSbrDecHeader();
+  TRANSPOSER_SETTINGS settings = {};
+
+  const SBR_ERROR result =
+      createSbrDec_for_test(&channel, &header, &settings, 1, 0, 0, 4, 1, 1024);
+
+  ASSERT_EQ(result, SBRDEC_OK);
+  EXPECT_EQ(channel.SbrDec.codecFrameSize, 1024);
+  EXPECT_EQ(channel.SbrDec.scale_lb, 15);
+  EXPECT_EQ(channel.SbrDec.scale_hbe, 15);
+  EXPECT_EQ(channel.SbrDec.scale_ov, 15);
+  EXPECT_EQ(channel.SbrDec.LppTrans.pSettings, &settings);
+  EXPECT_EQ(settings.nCols, 64);
+  EXPECT_EQ(settings.overlap, 4);
+  EXPECT_EQ(channel.prevFrameData.stopPos, header.numberTimeSlots);
+  EXPECT_EQ(deleteSbrDec_for_test(&channel), 0);
+}
+
+TEST(CreateSbrDecTest, PropagatesUnsupportedTimeSlotCountFromTransposer) {
+  SBR_CHANNEL channel = {};
+  SBR_HEADER_DATA header = MakeSbrDecHeader(12, 2);
+  TRANSPOSER_SETTINGS settings = {};
+
+  const SBR_ERROR result =
+      createSbrDec_for_test(&channel, &header, &settings, 1, 0, 0, 2, 1, 1024);
+
+  EXPECT_EQ(result, SBRDEC_UNSUPPORTED_CONFIG);
+  EXPECT_EQ(channel.SbrDec.LppTrans.pSettings, &settings);
+  EXPECT_EQ(settings.nCols, 24);
+  EXPECT_EQ(settings.overlap, 2);
+  EXPECT_EQ(deleteSbrDec_for_test(&channel), 0);
+}
+
+TEST(CreateSbrDecTest, AllocatesAndReleasesHarmonicSbrBuffers) {
+  SBR_CHANNEL channel = {};
+  SBR_HEADER_DATA header = MakeSbrDecHeader(16, 2);
+  TRANSPOSER_SETTINGS settings = {};
+
+  const SBR_ERROR result = createSbrDec_for_test(
+      &channel, &header, &settings, 1, 0, SBRDEC_USAC_HARMONICSBR, 4, 1, 1024);
+
+  ASSERT_EQ(result, SBRDEC_OK);
+  ASSERT_NE(channel.SbrDec.tmp_memory, nullptr);
+  EXPECT_EQ(channel.SbrDec.hQmfHBESlotsReal, channel.SbrDec.tmp_memory);
+  EXPECT_NE(channel.SbrDec.hQmfHBESlotsImag, nullptr);
+  EXPECT_NE(channel.SbrDec.codecQMFBufferReal, nullptr);
+  EXPECT_NE(channel.SbrDec.codecQMFBufferImag, nullptr);
+  EXPECT_NE(channel.SbrDec.hHBE, nullptr);
 
   EXPECT_EQ(deleteSbrDec_for_test(&channel), 0);
   EXPECT_EQ(channel.SbrDec.tmp_memory, nullptr);
