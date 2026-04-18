@@ -26,3 +26,4 @@ c996e03	libDRCdec/src/drcDec_reader.cpp	continue	21.08%	31.28%	cover drc reader 
 2a15a01	libSBRdec/src/sbrdecoder.cpp	continue	24.54%	31.75%	cover sbr decoder frontend helpers lifecycle params drc and delay branches
 2963dda	libSBRenc/src/ton_corr.cpp	continue	69.53%	32.00%	cover ton corr patch init reset extraction and quota branches
 cb21291	libAACdec/src/conceal.cpp	continue	60.67%	32.82%	cover conceal init params store state fading and td noise branches
+be8f023	libSBRenc/src/env_est.cpp	continue	30.15%	33.11%	cover env est tonality qmf energy noise quant coupling and lowering branches
