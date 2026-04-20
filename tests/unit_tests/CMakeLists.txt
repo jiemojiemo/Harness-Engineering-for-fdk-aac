@@ -66,6 +66,7 @@ add_executable(fdk-aac_unit_tests
   test_ldfiltbank.cpp
   test_line_pe.cpp
   test_lpp_tran.cpp
+  test_mdct.cpp
   test_ms_stereo.cpp
   test_metadata_compressor.cpp
   test_metadata_main.cpp

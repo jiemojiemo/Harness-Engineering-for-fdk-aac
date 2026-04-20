@@ -120,5 +120,4 @@ codex exec \
 
 write_control "review" "true" "true" "review.md" \
   "review generated; process review then continue main loop"
-printf '循环不要停下，直到所有文件都处理了\n'
-printf '%s\n' "$coverage_result"
+print("review generated; process review then continue main loop\n")
